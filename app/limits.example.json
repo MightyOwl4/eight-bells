@@ -1,0 +1,15 @@
+[
+  {
+    "made_on": "2026-12-15",
+    "week": ["work day", "work day", "work day", "work day", "work day", "free day", "free day"],
+    "kinds": {
+      "work day": { "daily_cap_minutes": 120, "bedtime": { "at": "23:30", "until": "07:00", "lead_minutes": 30 } },
+      "free day": { "daily_cap_minutes": 300, "bedtime": { "at": "01:30", "until": "09:00" } }
+    },
+    "weekly_cap_minutes": 900,
+    "commitments": [
+      { "id": "run", "name": "Better go run", "days": { "weekdays": [0, 1, 2, 3, 4] }, "from": "07:00", "to": "09:00" },
+      { "id": "evening", "name": "Evening", "days": { "kind": "work day" }, "from": "18:00", "to": "22:00", "allowance_minutes": 60 }
+    ]
+  }
+]
