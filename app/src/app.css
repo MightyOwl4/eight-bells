@@ -221,15 +221,108 @@ input[type="range"] {
   padding-top: 0.3rem;
   border-top: 3px solid var(--ok);
 }
-.week .foot.stretched {
+.week .foot.past {
   border-top-color: var(--gold);
 }
-.week .foot.broken {
+.week .foot.far {
   border-top-color: var(--red);
 }
-.bar {
-  cursor: pointer;
+/* the chart: a scale of hours, a bar a day, the marks above each bar */
+.chart {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  margin-top: 1rem;
 }
-.bar:hover {
-  filter: brightness(1.25);
+.chart .axis,
+.chart .plot {
+  position: relative;
+  height: 280px;
+}
+.chart .axis span {
+  position: absolute;
+  right: 0.5rem;
+  transform: translateY(50%);
+  font-size: 11px;
+  color: var(--dim);
+}
+.chart .plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  border-bottom: 1px solid var(--dim);
+}
+.chart .grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--line);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.chart .grid.strong {
+  opacity: 1;
+  border-top-color: #41586e;
+}
+.chart .bar {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+}
+.chart .bar.changed {
+  border-left: 2px dashed var(--dim);
+}
+.chart .bar:hover .part {
+  filter: brightness(1.2);
+}
+.chart .part {
+  width: 100%;
+  flex: none;
+}
+.chart .marks + .part {
+  border-radius: 3px 3px 0 0;
+}
+.chart .marks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+.chart .marks span {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+}
+.chart .dates {
+  display: flex;
+  gap: 4px;
+  padding-top: 4px;
+}
+.chart .dates small {
+  flex: 1;
+  text-align: center;
+}
+.legend {
+  margin-top: 0.6rem;
+  font-size: 12px;
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin: 0 0.3rem 0 0.9rem;
+  vertical-align: -1px;
+}
+.legend i:first-child {
+  margin-left: 0;
+}
+.legend i.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
 }

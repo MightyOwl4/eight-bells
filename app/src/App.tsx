@@ -26,7 +26,12 @@ type Report = {
   silenced_until: string | null;
 };
 
-const COLOUR = { ok: "#4a90b8", stretched: "#d9a400", broken: "#d2503f" };
+// a bar says how much was played against the cap; when it was played is the marks' to say
+const COLOUR = { within: "#4a90b8", past: "#d9a400", far: "#d2503f" };
+/** Past this many times the cap, a bar turns from yellow to red. */
+const SEVERE = 1.5;
+/** The height of the chart's scale, without the room above it for the marks. */
+const SCALE = 220;
 const MARK = { kept: "#5fae6b", broken: "#d2503f", pending: "#7f8c99" };
 
 function span(seconds: number): string {
@@ -55,7 +60,11 @@ export default function App() {
   }
   const { output, running, installs } = report;
   const days = output.days.slice(-28);
-  const most = Math.max(3600, ...days.map((d) => Math.max(d.played_seconds, (d.cap_minutes ?? 0) * 60)));
+  // the scale: whole hours, a line for each (every other one where there are many)
+  const top = Math.max(2, Math.ceil(Math.max(...days.map((d) => Math.max(d.played_seconds, (d.cap_minutes ?? 0) * 60))) / 3600));
+  const step = top > 12 ? 2 : 1;
+  const hours = Array.from({ length: Math.floor(top / step) + 1 }, (_, i) => i * step);
+  const perHour = SCALE / top;
   const left = output.left;
 
   return (
@@ -84,22 +93,54 @@ export default function App() {
         {left.commitment && `${left.commitment.name} is on now.`}
       </p>
 
-      <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height: 260, marginTop: 24 }}>
-        {days.map((d) => (
-          <div key={d.day} className="bar" onClick={() => setWeek(mondayOf(d.day))} title={`${d.day} · ${span(d.played_seconds)}${d.cap_minutes ? ` of ${span(d.cap_minutes * 60)}` : ""}`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", height: "100%", justifyContent: "flex-end", borderLeft: d.limits_changed ? "2px dashed #9fb0c0" : undefined }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 4 }}>
-              {d.commitments.map((c) => (
-                <span key={c.id} title={`${c.name}: ${c.state}`} style={{ width: 8, height: 8, borderRadius: 4, background: MARK[c.state] }} />
-              ))}
-            </div>
-            <div style={{ width: "100%", height: `${(d.played_seconds / most) * 200}px`, background: COLOUR[d.colour], borderRadius: "3px 3px 0 0", position: "relative" }}>
-              {d.cap_minutes !== null && (
-                <div style={{ position: "absolute", left: -2, right: -2, bottom: `${((d.cap_minutes * 60) / most) * 200}px`, borderTop: "2px solid #e8edf2" }} />
-              )}
-            </div>
-            <small className="dim" style={{ marginTop: 4 }}>{d.day.slice(8)}</small>
-          </div>
-        ))}
+      <div className="chart">
+        <div className="axis">
+          {hours.map((h) => (
+            <span key={h} style={{ bottom: h * perHour }}>
+              {h % step === 0 ? `${h} h` : ""}
+            </span>
+          ))}
+        </div>
+        <div className="plot">
+          {hours.map((h) => (
+            <div key={h} className={h % (step * 2) === 0 ? "grid strong" : "grid"} style={{ bottom: h * perHour }} />
+          ))}
+          {days.map((d) => {
+            const cap = d.cap_minutes === null ? null : d.cap_minutes * 60;
+            const within = cap === null ? d.played_seconds : Math.min(d.played_seconds, cap);
+            const past = cap === null ? 0 : Math.min(Math.max(d.played_seconds - cap, 0), cap * (SEVERE - 1));
+            const far = cap === null ? 0 : Math.max(d.played_seconds - cap * SEVERE, 0);
+            const px = (seconds: number) => (seconds / 3600) * perHour;
+            return (
+              <div key={d.day} className={d.limits_changed ? "bar changed" : "bar"} onClick={() => setWeek(mondayOf(d.day))} title={`${d.day} · ${span(d.played_seconds)}${cap ? ` of ${span(cap)}` : ""}`}>
+                <div className="marks">
+                  {d.commitments.map((c) => (
+                    <span key={c.id} title={`${c.name}: ${c.state}`} style={{ background: MARK[c.state] }} />
+                  ))}
+                </div>
+                {far > 0 && <div className="part" style={{ height: px(far), background: COLOUR.far }} />}
+                {past > 0 && <div className="part" style={{ height: px(past), background: COLOUR.past }} />}
+                {within > 0 && <div className="part" style={{ height: px(within), background: COLOUR.within }} />}
+              </div>
+            );
+          })}
+        </div>
+        <div />
+        <div className="dates">
+          {days.map((d) => (
+            <small key={d.day} className="dim">
+              {d.day.slice(8)}
+            </small>
+          ))}
+        </div>
+      </div>
+      <div className="dim legend">
+        <i style={{ background: COLOUR.within }} /> within the day's cap
+        <i style={{ background: COLOUR.past }} /> past it
+        <i style={{ background: COLOUR.far }} /> past one and a half times the cap
+        <i className="dot" style={{ background: MARK.kept }} /> a commitment kept
+        <i className="dot" style={{ background: MARK.broken }} /> broken
+        <i className="dot" style={{ background: MARK.pending }} /> still to come
       </div>
 
       {week ? <WeekView days={output.days} monday={week} onWeek={setWeek} onClose={() => setWeek(null)} /> : <div className="dim" style={{ marginTop: 12, fontSize: 12 }}>Click a day to look into its week.</div>}
@@ -108,11 +149,11 @@ export default function App() {
         <div>Logs read: {installs.length ? installs.join(" · ") : "the game was not found on this machine"}</div>
         <div>
           Limits: {report.limits_file}
-          {report.limits_error && <b style={{ color: COLOUR.broken }}> — not used: {report.limits_error}</b>}
+          {report.limits_error && <b className="error"> — not used: {report.limits_error}</b>}
         </div>
         <div>
           Settings: {report.settings_file}
-          {report.settings_error && <b style={{ color: COLOUR.broken }}> — not used: {report.settings_error}</b>}
+          {report.settings_error && <b className="error"> — not used: {report.settings_error}</b>}
         </div>
         {report.silenced_until && <div>Silenced until {new Date(report.silenced_until).toLocaleTimeString()}</div>}
         {output.bells.next && <div>Next bell, should nothing change: {output.bells.next.replace("T", " ").slice(0, 16)}</div>}

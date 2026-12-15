@@ -106,10 +106,12 @@ touches the game's files.
 
 ### Looking back
 
-- The info screen is a chart of playtime by day, the bars coloured:
-  the main colour for a day within its limits, yellow for a day with
-  a stretched cap, red for a day with a broken commitment. Red wins
-  over yellow.
+- The info screen is a chart of playtime by day against a scale of
+  hours. A bar says how much was played: the main colour up to the
+  day's cap, yellow past it, red past one and a half times the cap.
+  When it was played is not the bar's to say: a commitment broken is
+  told by its mark above the bar, and a day within its cap keeps the
+  main colour whatever was broken.
 - A bar says how much, not when, and a commitment is about when. So
   above each bar stands a small stack of marks, one for each
   commitment of that day, bedtime among them: kept, broken, or not

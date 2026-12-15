@@ -41,6 +41,13 @@ function span(seconds: number): string {
   return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${m}`;
 }
 
+/** How a day's play stands against its cap: within, past it, or past one and a half times. */
+function amount(d: Day): string {
+  if (d.cap_minutes === null) return "";
+  const cap = d.cap_minutes * 60;
+  return d.played_seconds > cap * 1.5 ? "far" : d.played_seconds > cap ? "past" : "";
+}
+
 export default function WeekView({ days, monday, onWeek, onClose }: { days: Day[]; monday: string; onWeek: (monday: string) => void; onClose: () => void }) {
   const week = WEEKDAYS.map((_, i) => shifted(monday, i));
   const byDay = new Map(days.map((d) => [d.day, d]));
@@ -128,7 +135,7 @@ export default function WeekView({ days, monday, onWeek, onClose }: { days: Day[
         {week.map((day) => {
           const d = byDay.get(day);
           return (
-            <div className={`foot ${d?.colour ?? ""}`} key={day}>
+            <div className={`foot ${d ? amount(d) : ""}`} key={day}>
               {d ? span(d.played_seconds) : ""}
               {d?.cap_minutes != null && <span className="dim"> of {span(d.cap_minutes * 60)}</span>}
             </div>
