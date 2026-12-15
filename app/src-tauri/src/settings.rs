@@ -18,7 +18,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Settings {
         Settings {
-            volume: 0.8,
+            volume: 0.4,
             sounds: BTreeMap::new(),
         }
     }
