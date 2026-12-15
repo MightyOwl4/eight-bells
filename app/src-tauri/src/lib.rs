@@ -162,6 +162,11 @@ fn keep_watch(app: AppHandle, board: Board) {
         let silenced_until = board.open().silenced_until.filter(|until| *until > now);
         match watch.look(now, silenced_until) {
             Ok(look) => {
+                // the splash belongs to the launcher: it goes when the
+                // launcher's window does, and never stays over the game
+                if !matches!(look.running, Running::Launcher { .. }) {
+                    dismiss_splash(app.clone());
+                }
                 for bell in &look.output.bells.due {
                     if !bell.splash {
                         bellman.ring(Stroke {
