@@ -6,13 +6,17 @@ its licence asks for it.
 
 ## Sounds
 
-- **The bells** (`app/src-tauri/sounds/`) are cut from two recordings
+- **The ship's bell** (`app/src-tauri/sounds/`, all but the commitment's) is cut from two recordings
   of a ship's bell by **Sojan** on Freesound, both released
   [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/):
   [Ship Bell Single Ring](https://freesound.org/people/Sojan/sounds/353233/)
   and
   [Ship Bell Two Chimes](https://freesound.org/people/Sojan/sounds/353232/).
   `tools/make_bells.sh` is how.
+- **The commitment's bell** is
+  [Tubular Bell of Death](https://freesound.org/people/ani_music/sounds/165331/)
+  by **ani_music** on Freesound, released
+  [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Built with
 
