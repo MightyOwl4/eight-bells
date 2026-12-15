@@ -236,6 +236,15 @@ fn day_verdict(
     } else {
         Colour::Ok
     };
+    let mut play: Vec<Stretch> = played
+        .iter()
+        .filter(|p| p.day == day && p.to > p.from)
+        .map(|p| Stretch {
+            from: p.from,
+            to: p.to,
+        })
+        .collect();
+    play.sort_by_key(|s| s.from);
     let first = sets.first().map(|s| s.made_on);
     let limits_changed = sets
         .iter()
@@ -246,6 +255,7 @@ fn day_verdict(
         from: day.and_time(turn(set)),
         kind,
         played_seconds,
+        play,
         cap_minutes,
         cap,
         commitments,

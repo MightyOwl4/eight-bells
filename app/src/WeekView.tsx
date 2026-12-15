@@ -1,0 +1,140 @@
+// One week as it was lived: each day from the hour it turned, the
+// commitments and bedtime as bands, play where it fell — red from the
+// moment it broke a commitment.
+
+export type Stretch = { from: string; to: string };
+export type Occurrence = { id: string; name: string; from: string; to: string; state: "kept" | "broken" | "pending"; broken_at: string | null };
+export type Day = {
+  day: string;
+  from: string;
+  kind: string | null;
+  played_seconds: number;
+  play: Stretch[];
+  cap_minutes: number | null;
+  colour: "ok" | "stretched" | "broken";
+  commitments: Occurrence[];
+  limits_changed: boolean;
+};
+
+const DAY = 86_400_000;
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const at = (moment: string) => new Date(moment).getTime();
+const dateOf = (day: string) => new Date(`${day}T12:00:00`);
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** The Monday of the week a day is in. */
+export function mondayOf(day: string): string {
+  const d = dateOf(day);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return iso(d);
+}
+export function shifted(day: string, days: number): string {
+  const d = dateOf(day);
+  d.setDate(d.getDate() + days);
+  return iso(d);
+}
+
+function span(seconds: number): string {
+  const minutes = Math.round(seconds / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${m}`;
+}
+
+export default function WeekView({ days, monday, onWeek, onClose }: { days: Day[]; monday: string; onWeek: (monday: string) => void; onClose: () => void }) {
+  const week = WEEKDAYS.map((_, i) => shifted(monday, i));
+  const byDay = new Map(days.map((d) => [d.day, d]));
+  // where play is red: inside a broken commitment, from the moment it broke
+  const broken = days.flatMap((d) => d.commitments.filter((c) => c.broken_at).map((c) => [at(c.broken_at!), at(c.to)] as const));
+  const first = week.map((d) => byDay.get(d)).find(Boolean);
+  const turn = first ? new Date(first.from) : null;
+  const marks = [0, 3, 6, 9, 12, 15, 18, 21];
+  const earlier = days.length > 0 && shifted(monday, -1) >= days[0].day;
+  const later = days.length > 0 && shifted(monday, 7) <= days[days.length - 1].day;
+
+  return (
+    <>
+      <div className="row" style={{ marginTop: "1.2rem" }}>
+        <button className="plain" onClick={onClose}>
+          Back to the chart
+        </button>
+        <button className="plain" disabled={!earlier} onClick={() => onWeek(shifted(monday, -7))}>
+          Earlier
+        </button>
+        <button className="plain" disabled={!later} onClick={() => onWeek(shifted(monday, 7))}>
+          Later
+        </button>
+        <span className="dim">
+          The week of {dateOf(monday).toLocaleDateString(undefined, { day: "numeric", month: "long" })}
+        </span>
+      </div>
+      <div className="week" style={{ marginTop: "0.75rem" }}>
+        <div />
+        {week.map((day, i) => (
+          <div className="head" key={day}>
+            {WEEKDAYS[i]} {day.slice(8)}
+            <div className="dim" style={{ fontSize: 11 }}>{byDay.get(day)?.kind ?? " "}</div>
+          </div>
+        ))}
+        <div className="hours">
+          {turn &&
+            marks.map((h) => (
+              <span key={h} style={{ top: `${(h / 24) * 100}%` }}>
+                {new Date(turn.getTime() + h * 3_600_000).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: false })}
+              </span>
+            ))}
+        </div>
+        {week.map((day) => {
+          const d = byDay.get(day);
+          if (!d) return <div className="day" key={day} style={{ opacity: 0.4 }} />;
+          const start = at(d.from);
+          const place = (from: number, to: number) => {
+            const top = Math.max(0, (from - start) / DAY);
+            const bottom = Math.min(1, (to - start) / DAY);
+            return { top: `${top * 100}%`, height: `${Math.max(0, bottom - top) * 100}%` };
+          };
+          // each stretch cut where it turns red
+          const pieces = d.play.flatMap((s) => {
+            const cuts = [at(s.from), at(s.to), ...broken.flat().filter((t) => t > at(s.from) && t < at(s.to))].sort((a, b) => a - b);
+            return cuts.slice(0, -1).map((from, i) => ({ from, to: cuts[i + 1], red: broken.some(([a, b]) => from >= a && from < b) }));
+          });
+          return (
+            <div className="day" key={day} style={d.limits_changed ? { borderLeft: "2px dashed var(--dim)" } : undefined}>
+              {marks.slice(1).map((h) => (
+                <div className="tick" key={h} style={{ top: `${(h / 24) * 100}%` }} />
+              ))}
+              {d.commitments.map((c) => (
+                <div
+                  className={`band ${c.id === "bedtime" ? "bedtime" : "commitment"} ${c.state}`}
+                  key={c.id}
+                  title={`${c.name} ${c.from.slice(11, 16)}–${c.to.slice(11, 16)}: ${c.state}`}
+                  style={place(at(c.from), at(c.to))}
+                >
+                  {c.name}
+                </div>
+              ))}
+              {pieces.map((p) => (
+                <div
+                  className={p.red ? "play red" : "play"}
+                  key={p.from}
+                  title={`${new Date(p.from).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}–${new Date(p.to).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}`}
+                  style={place(p.from, p.to)}
+                />
+              ))}
+            </div>
+          );
+        })}
+        <div />
+        {week.map((day) => {
+          const d = byDay.get(day);
+          return (
+            <div className={`foot ${d?.colour ?? ""}`} key={day}>
+              {d ? span(d.played_seconds) : ""}
+              {d?.cap_minutes != null && <span className="dim"> of {span(d.cap_minutes * 60)}</span>}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}

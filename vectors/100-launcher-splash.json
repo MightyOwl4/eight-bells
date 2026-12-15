@@ -54,6 +54,7 @@
         "from": "2026-12-14T07:00:00",
         "kind": "work day",
         "limits_changed": false,
+        "play": [],
         "played_seconds": 0
       }
     ],

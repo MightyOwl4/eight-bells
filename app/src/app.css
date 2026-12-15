@@ -196,3 +196,40 @@ input[type="range"] {
   border: 1px solid #4b5f73;
   color: var(--dim);
 }
+
+/* the week as it was lived */
+.week .band.broken {
+  border-color: var(--red);
+}
+.week .band.pending {
+  border-style: dashed;
+}
+.week .play {
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  min-height: 2px;
+  background: var(--ok);
+  border-radius: 2px;
+}
+.week .play.red {
+  background: var(--red);
+}
+.week .foot {
+  text-align: center;
+  font-size: 12px;
+  padding-top: 0.3rem;
+  border-top: 3px solid var(--ok);
+}
+.week .foot.stretched {
+  border-top-color: var(--gold);
+}
+.week .foot.broken {
+  border-top-color: var(--red);
+}
+.bar {
+  cursor: pointer;
+}
+.bar:hover {
+  filter: brightness(1.25);
+}

@@ -36,6 +36,12 @@
         "from": "2026-12-14T06:00:00",
         "kind": "day",
         "limits_changed": false,
+        "play": [
+          {
+            "from": "2026-12-14T19:30:00",
+            "to": "2026-12-14T19:50:00"
+          }
+        ],
         "played_seconds": 1200
       }
     ],

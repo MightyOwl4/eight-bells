@@ -46,6 +46,16 @@
         "from": "2026-12-14T07:00:00",
         "kind": "work day",
         "limits_changed": false,
+        "play": [
+          {
+            "from": "2026-12-14T19:05:00",
+            "to": "2026-12-14T20:35:00"
+          },
+          {
+            "from": "2026-12-14T23:00:00",
+            "to": "2026-12-15T01:00:00"
+          }
+        ],
         "played_seconds": 12600
       },
       {
@@ -88,6 +98,7 @@
         "from": "2026-12-15T07:00:00",
         "kind": "work day",
         "limits_changed": false,
+        "play": [],
         "played_seconds": 0
       }
     ],

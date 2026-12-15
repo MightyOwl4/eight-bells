@@ -242,6 +242,10 @@ pub struct DayVerdict {
     /// None when no limits were ever saved.
     pub kind: Option<String>,
     pub played_seconds: i64,
+    /// The day's time in the universe where it fell, earliest first.
+    /// A stretch may run past the day's end: it is the day's all the
+    /// same.
+    pub play: Vec<Stretch>,
     pub cap_minutes: Option<u32>,
     pub cap: CapState,
     /// The commitments (bedtime among them, id "bedtime") whose slot
@@ -250,6 +254,13 @@ pub struct DayVerdict {
     pub colour: Colour,
     /// A limit set other than the first was saved on this day.
     pub limits_changed: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct Stretch {
+    pub from: NaiveDateTime,
+    /// Now, for one still going on.
+    pub to: NaiveDateTime,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

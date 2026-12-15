@@ -60,15 +60,15 @@ starts when the ones above it that it needs are done.
 
 ## 4. Screens
 
-- [ ] T21 Info, the chart: day bars coloured by verdict, cap marks,
+- [x] T21 Info, the chart: day bars coloured by verdict, cap marks,
       the stack of commitment marks, change lines, weeks, what is
       left today.
-- [ ] T22 The week grid component: bands for commitments and
+- [x] T22 The week grid component: bands for commitments and
       bedtime, columns from the day's turn-over hour.
 - [x] T22a Setup: the week drawn, day kinds, caps, commitments,
       bedtime, the bells; saving appends a dated limit set.
 - [ ] T22c Setup by hand on the grid: drag a slot, pull its ends.
-- [ ] T22b Info, the week view on the grid: spans at their times,
+- [x] T22b Info, the week view on the grid: spans at their times,
       red after `broken_at`, the cap strip.
 - [ ] T23 Manual pages of the site.
 

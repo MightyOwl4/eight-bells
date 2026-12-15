@@ -23,6 +23,12 @@
         "from": "2026-12-14T06:00:00",
         "kind": "day",
         "limits_changed": false,
+        "play": [
+          {
+            "from": "2026-12-14T18:00:00",
+            "to": "2026-12-14T20:00:00"
+          }
+        ],
         "played_seconds": 7200
       },
       {
@@ -34,6 +40,12 @@
         "from": "2026-12-15T06:00:00",
         "kind": "day",
         "limits_changed": false,
+        "play": [
+          {
+            "from": "2026-12-15T18:00:00",
+            "to": "2026-12-15T20:00:00"
+          }
+        ],
         "played_seconds": 7200
       },
       {
@@ -45,6 +57,12 @@
         "from": "2026-12-16T06:00:00",
         "kind": "day",
         "limits_changed": false,
+        "play": [
+          {
+            "from": "2026-12-16T18:00:00",
+            "to": "2026-12-16T19:10:00"
+          }
+        ],
         "played_seconds": 4200
       }
     ],

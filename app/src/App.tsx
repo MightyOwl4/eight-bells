@@ -2,19 +2,10 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import Setup from "./Setup";
+import WeekView, { type Day, mondayOf } from "./WeekView";
 import "./app.css";
 
 // The engine's answer, as far as this first screen reads it.
-type Occurrence = { id: string; name: string; state: "kept" | "broken" | "pending" };
-type Day = {
-  day: string;
-  kind: string | null;
-  played_seconds: number;
-  cap_minutes: number | null;
-  colour: "ok" | "stretched" | "broken";
-  commitments: Occurrence[];
-  limits_changed: boolean;
-};
 type Report = {
   output: {
     days: Day[];
@@ -48,6 +39,8 @@ function span(seconds: number): string {
 export default function App() {
   const [report, setReport] = useState<Report | null>(null);
   const [tab, setTab] = useState<"playtime" | "setup">("playtime");
+  // the Monday of the week looked into, if one is
+  const [week, setWeek] = useState<string | null>(null);
 
   useEffect(() => {
     invoke<Report | null>("report").then((r) => r && setReport(r));
@@ -93,7 +86,7 @@ export default function App() {
 
       <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height: 260, marginTop: 24 }}>
         {days.map((d) => (
-          <div key={d.day} title={`${d.day} · ${span(d.played_seconds)}${d.cap_minutes ? ` of ${span(d.cap_minutes * 60)}` : ""}`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", height: "100%", justifyContent: "flex-end", borderLeft: d.limits_changed ? "2px dashed #9fb0c0" : undefined }}>
+          <div key={d.day} className="bar" onClick={() => setWeek(mondayOf(d.day))} title={`${d.day} · ${span(d.played_seconds)}${d.cap_minutes ? ` of ${span(d.cap_minutes * 60)}` : ""}`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", height: "100%", justifyContent: "flex-end", borderLeft: d.limits_changed ? "2px dashed #9fb0c0" : undefined }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 4 }}>
               {d.commitments.map((c) => (
                 <span key={c.id} title={`${c.name}: ${c.state}`} style={{ width: 8, height: 8, borderRadius: 4, background: MARK[c.state] }} />
@@ -108,6 +101,8 @@ export default function App() {
           </div>
         ))}
       </div>
+
+      {week ? <WeekView days={output.days} monday={week} onWeek={setWeek} onClose={() => setWeek(null)} /> : <div className="dim" style={{ marginTop: 12, fontSize: 12 }}>Click a day to look into its week.</div>}
 
       <footer className="dim" style={{ marginTop: 32, fontSize: 13 }}>
         <div>Logs read: {installs.length ? installs.join(" · ") : "the game was not found on this machine"}</div>
