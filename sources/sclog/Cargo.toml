@@ -1,0 +1,10 @@
+[package]
+name = "eight-bells-sclog"
+version = "0.1.0"
+description = "Star Citizen's own log files, read for when the game ran and when the player was in the universe."
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+serde = { version = "1", features = ["derive"] }

@@ -28,10 +28,13 @@ starts when the ones above it that it needs are done.
 
 ## 2. Star Citizen source
 
-- [ ] T11 Find the install (drives, the launcher's log, by hand).
-- [ ] T12 The four lines → runs and spans; a run without a quit
+- [x] T11 Find the install (drives, the launcher's log, by hand).
+- [x] T12 The four lines → runs and spans; a run without a quit
       line; sanitised fixture lines.
-- [ ] T13 Follow the live log; the span cache.
+- [x] T13 Follow the live log.
+- [ ] T13a The span cache for finished logs (a year of logs reads in
+      seconds without it; it comes with the app's worker).
+- [ ] T13b Runs in UTC → the engine's spans in local time.
 - [ ] T14 Launcher / game running, from the process list.
 
 ## 3. App, ringing

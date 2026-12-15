@@ -17,7 +17,8 @@ Commands, at the repo root: `make test`, `make lint`, `make fmt`
 engine answers: `docker compose run --rm -e UPDATE_VECTORS=1 dev
 cargo test`, then read the diff in `vectors/` before keeping it.
 
-Layout (`engine/` and `vectors/` exist; the rest is planned):
+Layout (`engine/`, `sources/sclog/` and `vectors/` exist; the rest is
+planned):
 
 - `engine/` — Rust crate: limits + play spans + now → verdicts and
   the next bell. JSON in, JSON out. Also built as a Python extension
