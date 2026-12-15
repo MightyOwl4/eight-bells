@@ -120,9 +120,9 @@ export default function WeekView({ days, monday, today }: { days: Day[]; monday:
         {week.map((day) => {
           const d = byDay.get(day);
           return (
-            <div className={`foot ${d ? amount(d) : ""}`} key={day}>
-              {d ? span(d.played_seconds) : ""}
-              {d?.cap_minutes != null && <span className="dim"> of {span(d.cap_minutes * 60)}</span>}
+            <div className={`foot ${day > today ? "ahead" : d ? amount(d) : ""}`} key={day}>
+              {d && day <= today ? span(d.played_seconds) : ""}
+              {d?.cap_minutes != null && <span className="dim">{day > today ? "cap " : " of "}{span(d.cap_minutes * 60)}</span>}
             </div>
           );
         })}

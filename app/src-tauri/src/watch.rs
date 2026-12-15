@@ -3,7 +3,7 @@
 
 use std::{path::PathBuf, time::SystemTime};
 
-use chrono::{DateTime, FixedOffset, Local, NaiveDate, TimeDelta, Utc};
+use chrono::{DateTime, Datelike, FixedOffset, Local, NaiveDate, TimeDelta, Utc};
 use eight_bells_engine::{
     DayRange, Input, LimitSet, Output, Presence, PresenceState, Span, day_at, judge,
 };
@@ -144,16 +144,19 @@ impl Watch {
             .chain(&self.live)
             .map(|run| local(run.started).date_naive())
             .min()
-            .unwrap_or(today)
-            // the engine judges so many days at once and no more
-            .max(today - TimeDelta::days(MOST_DAYS - 1));
+            .unwrap_or(today);
+        // to the end of this week: the days to come have their
+        // commitments to show, though nothing was played in them yet
+        let sunday = today + TimeDelta::days(6 - i64::from(today.weekday().num_days_from_monday()));
+        // the engine judges so many days at once and no more
+        let first = first.max(sunday - TimeDelta::days(MOST_DAYS - 1));
         judge(&Input {
             now: now.fixed_offset(),
             spans: self.spans(),
             limits: self.limits.clone(),
             range: DayRange {
                 from: first,
-                to: today,
+                to: sunday,
             },
             presence: Presence::default(),
             since: None,

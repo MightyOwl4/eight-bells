@@ -56,17 +56,24 @@ function span(seconds: number): string {
 const time = (moment: string) => new Date(moment).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 const shortDate = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
-/** What is left of a cap, as a bar with its numbers inside. */
+/** A length of time, short: 3h 11m. */
+function short(seconds: number): string {
+  const minutes = Math.round(Math.abs(seconds) / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h === 0 ? `${m}m` : m === 0 ? `${h}h` : `${h}h ${m}m`;
+}
+
+/** A cap as a slim bar: how much of it is played, the numbers inside. */
 function Meter({ label, cap, left }: { label: string; cap: number; left: number }) {
   const played = cap - left;
   const colour = played > cap * SEVERE ? COLOUR.far : played > cap ? COLOUR.past : COLOUR.within;
   return (
-    <div className="meter" title={`${span(played)} played of ${span(cap)}`}>
+    <div className="meter" title={left >= 0 ? `${span(left)} left` : `${span(left)} past the cap`}>
       <div className="fill" style={{ width: `${Math.min(1, played / cap) * 100}%`, background: colour }} />
       <span className="what">{label}</span>
-      <span className="left">{left >= 0 ? `${span(left)} left` : `${span(left)} past the cap`}</span>
       <span className="of">
-        {span(played)} of {span(cap)}
+        {short(played)} / {short(cap)}
       </span>
     </div>
   );
@@ -88,6 +95,9 @@ export default function App() {
     return () => stops.forEach((stop) => stop.then((off) => off()));
   }, []);
 
+  const thisWeek = report ? mondayOf(report.today) : "";
+  const todayCap = report?.output.days.find((d) => d.day === report.today)?.cap_minutes ?? null;
+  const weekCap = report?.output.weeks.find((w) => w.week === thisWeek)?.cap_minutes ?? null;
   const header = (
     <header>
       <img src={logo} alt="" width={44} height={44} />
@@ -98,6 +108,10 @@ export default function App() {
           <br />
           Eight Bells rings when you get lost in the 'verse.
         </div>
+      </div>
+      <div className="meters">
+        {report && todayCap !== null && report.output.left.today_seconds !== null && <Meter label="Today" cap={todayCap * 60} left={report.output.left.today_seconds} />}
+        {report && weekCap !== null && report.output.left.week_seconds !== null && <Meter label="This week" cap={weekCap * 60} left={report.output.left.week_seconds} />}
       </div>
       <div className="tabs">
         <button className={tab === "playtime" ? "on" : ""} onClick={() => setTab("playtime")}>
@@ -120,9 +134,6 @@ export default function App() {
 
   const { output, today, running } = report;
   const left = output.left;
-  const thisWeek = mondayOf(today);
-  const todayCap = output.days.find((d) => d.day === today)?.cap_minutes ?? null;
-  const weekCap = output.weeks.find((w) => w.week === thisWeek)?.cap_minutes ?? null;
 
   // the page: four whole weeks, the last of them this week when not turned back
   const first = shifted(thisWeek, -21 - back * 28);
@@ -150,19 +161,6 @@ export default function App() {
           <Setup files={[report.limits_file, report.settings_file]} />
         ) : (
           <>
-            <div className="meters">
-              {todayCap !== null && left.today_seconds !== null && <Meter label="Today" cap={todayCap * 60} left={left.today_seconds} />}
-              {weekCap !== null && left.week_seconds !== null && <Meter label="This week" cap={weekCap * 60} left={left.week_seconds} />}
-              {todayCap === null && weekCap === null && <span className="dim">No cap is set for today or the week.</span>}
-            </div>
-            <div className="meters dim">
-              {left.commitment
-                ? `${left.commitment.name} is on until ${time(left.commitment.until)} — ${left.commitment.seconds > 0 ? `${span(left.commitment.seconds)} of play left in it` : "no play in it"}.`
-                : left.next_commitment
-                  ? `Next: ${left.next_commitment.name}, ${left.next_commitment.from.slice(0, 10) === today ? "" : `${shortDate(left.next_commitment.from.slice(0, 10))} `}at ${time(left.next_commitment.from)}.`
-                  : " "}
-            </div>
-
             <div className="row" style={{ marginTop: "0.5rem" }}>
               <button className="plain" disabled={!earlier} onClick={() => turn(1)}>
                 Earlier
@@ -243,6 +241,11 @@ export default function App() {
       <footer className="status">
         <span className={`lamp ${running}`} />
         <span>{RUNNING[running]}</span>
+        {left.commitment && (
+          <span>
+            {left.commitment.name} until {time(left.commitment.until)} · {left.commitment.seconds > 0 ? `${span(left.commitment.seconds)} of play left in it` : "no play in it"}
+          </span>
+        )}
         <span className="dim paths" title={report.installs.join("\n")}>
           {report.installs.length ? report.installs.join(" · ") : "the game was not found on this machine"}
         </span>
