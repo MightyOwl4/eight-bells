@@ -1,7 +1,15 @@
 [workspace]
 resolver = "2"
-members = ["engine", "sources/sclog"]
+members = ["engine", "sources/sclog", "app/src-tauri"]
 
 [workspace.package]
 edition = "2021"
 license = "MIT"
+
+# The app's release build: small before fast.
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

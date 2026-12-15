@@ -7,7 +7,10 @@ services:
             # build output and the crate cache stay off the Windows mount
             - target:/target
             - cargo-registry:/usr/local/cargo/registry
+            # the front's packages stay in the container as well
+            - node-modules:/work/app/node_modules
 
 volumes:
     target:
     cargo-registry:
+    node-modules:
