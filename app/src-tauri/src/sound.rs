@@ -15,13 +15,13 @@ use rodio::{Decoder, DeviceSinkBuilder, Player};
 /// The sounds that come with the app, one per kind of bell.
 fn default_sound(kind: BellKind) -> &'static [u8] {
     match kind {
-        BellKind::CapAhead | BellKind::WeekAhead => include_bytes!("../sounds/cap_ahead.wav"),
+        BellKind::CapAhead | BellKind::WeekAhead => include_bytes!("../sounds/cap_ahead.ogg"),
         BellKind::CapReached | BellKind::CapOver | BellKind::WeekReached | BellKind::WeekOver => {
-            include_bytes!("../sounds/cap_reached.wav")
+            include_bytes!("../sounds/cap_reached.ogg")
         }
-        BellKind::Commitment => include_bytes!("../sounds/commitment.wav"),
-        BellKind::BedtimeAhead => include_bytes!("../sounds/bedtime_ahead.wav"),
-        BellKind::Bedtime => include_bytes!("../sounds/bedtime.wav"),
+        BellKind::Commitment => include_bytes!("../sounds/commitment.ogg"),
+        BellKind::BedtimeAhead => include_bytes!("../sounds/bedtime_ahead.ogg"),
+        BellKind::Bedtime => include_bytes!("../sounds/bedtime.ogg"),
     }
 }
 
@@ -80,4 +80,23 @@ fn ring(stroke: &Stroke) -> Result<(), String> {
     }
     player.sleep_until_end();
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_default_bell_can_be_read() {
+        for kind in [
+            BellKind::CapAhead,
+            BellKind::CapReached,
+            BellKind::Commitment,
+            BellKind::BedtimeAhead,
+            BellKind::Bedtime,
+        ] {
+            let sound = Decoder::new(Cursor::new(default_sound(kind))).expect("a sound");
+            assert!(sound.count() > 44_100, "{kind:?} is shorter than a second");
+        }
+    }
 }

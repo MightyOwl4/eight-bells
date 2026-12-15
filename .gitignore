@@ -7,3 +7,6 @@ dist/
 .env.*
 .claude/settings.local.json
 .idea/
+
+# the bell recordings the sounds are made from (see tools/make_bells.sh)
+tools/bell-sources/

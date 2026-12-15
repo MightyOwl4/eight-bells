@@ -43,8 +43,8 @@ starts when the ones above it that it needs are done.
       image; CI builds the installer on a Windows runner.
 - [x] T16 Worker: source + engine + scheduler.
 - [x] T17 Tray: tooltip, Open, Silence 15 / 30, Quit; close hides.
-- [x] T18 Sounds (rodio), a default per bell kind — synthesised
-      ship's bells, `tools/make_bells.py`.
+- [x] T18 Sounds (rodio), a default per bell kind — a real
+      ship's bell (Sojan on Freesound, CC0), `tools/make_bells.sh`.
 - [ ] T18a The player's own sound file per bell kind; volume.
 - [x] T19 Notifications.
 - [ ] T19a The launcher splash as a window (a notification for now).
