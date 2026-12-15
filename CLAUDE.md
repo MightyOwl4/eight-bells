@@ -64,3 +64,14 @@ game's log files and shows its own windows; that is all.
 No tracking, no analytics, no monetisation. The standalone app makes
 no network requests except a check for its own updates, if that is
 ever added and then only with a switch.
+
+## Borrowed material
+
+Anything not made for this project (a sound, an image, a font, a
+longer piece of code) gets a line in `CREDITS.md` with its author,
+source and licence, in the same commit — also when the licence asks
+for no credit. Trace a file to its original before taking it in: a
+stock site's copy can carry narrower terms than the original. Only
+material that may be redistributed as a file (CC0, CC BY, MIT and the
+like) goes in the repo; a stock-site licence that forbids passing the
+file on does not qualify.

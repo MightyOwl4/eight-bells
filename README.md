@@ -27,3 +27,7 @@ users.
 ## Licence
 
 MIT. Not affiliated with Cloud Imperium Games.
+
+## Credits
+
+Borrowed material and the people it came from: [CREDITS.md](CREDITS.md).
