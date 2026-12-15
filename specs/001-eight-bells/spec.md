@@ -35,7 +35,7 @@ touches the game's files.
   that says in words what rang.
 - A **day** is the player's day, not the calendar's. It turns over
   at one hour, by this machine's clock: the hour the player set;
-  failing that, the end of bedtime (the earliest, where day kinds
+  failing that, the end of bedtime (the earliest, where nights
   differ); failing that, 06:00. That one hour rules everything:
   what is counted, what is judged and how it is drawn.
 - A run of the game belongs to the day it was started in, so a late
@@ -59,6 +59,10 @@ touches the game's files.
 - Bedtime is set per day kind: when sleep begins, when it ends, and
   a lead (30 minutes unless changed). The end is what tells an early
   morning's play from a night played through.
+- A bedtime is for the night before a day of its kind: when to go to
+  bed follows from when to get up. Friday's night is before a free
+  day, Sunday's before a work day. That is the rule; any night of
+  the week may instead have a bedtime of its own, or none.
 - Every limit is optional. A day kind may have no cap, or no
   bedtime; there may be no weekly cap and no commitments. What is
   not set is not judged and never rings.

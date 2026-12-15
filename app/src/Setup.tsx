@@ -12,6 +12,8 @@ type Limits = {
   day_turns_at?: string | null;
   week: string[];
   kinds: Record<string, Kind>;
+  /** A night with a bedtime of its own, by the weekday it begins on; null: none. */
+  nights?: Record<string, Bedtime | null>;
   weekly_cap_minutes?: number | null;
   commitments: Commitment[];
 };
@@ -48,8 +50,17 @@ const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")
 /** The hour the day turns over: set, else where the earliest bedtime ends, else six. */
 function turnOf(limits: Limits): string {
   if (limits.day_turns_at) return limits.day_turns_at;
-  const ends = Object.values(limits.kinds).flatMap((k) => (k.bedtime ? [k.bedtime.until] : []));
+  const ends = [...Object.values(limits.kinds).map((k) => k.bedtime), ...Object.values(limits.nights ?? {})].flatMap((b) => (b ? [b.until] : []));
   return ends.length ? ends.sort()[0] : "06:00";
+}
+
+/** The bedtime the rule gives a night: the one set for the kind of day that follows. */
+const ruled = (limits: Limits, weekday: number) => limits.kinds[limits.week[(weekday + 1) % 7]]?.bedtime ?? null;
+
+/** The bedtime of the night that begins on a weekday: its own if it has one, else the rule's. */
+function bedtimeOf(limits: Limits, weekday: number): Bedtime | null {
+  const own = limits.nights?.[weekday];
+  return own !== undefined ? own : ruled(limits, weekday);
 }
 
 /** A saved set with what it leaves out written as what that means. */
@@ -58,7 +69,8 @@ function filled(l: Limits): Limits {
     Object.entries(l.kinds ?? {}).map(([name, k]) => [name, { ...k, bedtime: k.bedtime ? { ...k.bedtime, lead_minutes: k.bedtime.lead_minutes ?? 30 } : k.bedtime }]),
   );
   const commitments = (l.commitments ?? []).map((c) => ({ ...c, allowance_minutes: c.allowance_minutes ?? 0 }));
-  return { ...NOTHING_SET, ...l, kinds, commitments };
+  const nights = Object.fromEntries(Object.entries(l.nights ?? {}).map(([n, b]) => [n, b ? { ...b, lead_minutes: b.lead_minutes ?? 30 } : null]));
+  return { ...NOTHING_SET, ...l, kinds, commitments, nights };
 }
 
 /** A length of time as hours and minutes. */
@@ -91,7 +103,7 @@ function Week({ limits, onKind }: { limits: Limits; onKind: (weekday: number, ki
   };
   WEEKDAYS.forEach((_, weekday) => {
     const kind = limits.week[weekday];
-    const bedtime = limits.kinds[kind]?.bedtime;
+    const bedtime = bedtimeOf(limits, weekday);
     if (bedtime) draw(weekday, "bedtime", bedtime.at, bedtime.until, `Bedtime ${bedtime.at}`, true);
     limits.commitments
       .filter((c) => ("kind" in c.days ? c.days.kind === kind : c.days.weekdays.includes(weekday)))
@@ -171,7 +183,9 @@ export default function Setup() {
     if (unnamed) return setSaid({ error: "A commitment needs a name." });
     try {
       // what is not set is absent from the file, not null in it
-      const set = JSON.parse(JSON.stringify({ ...limits, kinds, made_on: undefined }, (_key, value) => (value === null ? undefined : value)));
+      const set = JSON.parse(JSON.stringify({ ...limits, kinds, nights: undefined, made_on: undefined }, (_key, value) => (value === null ? undefined : value)));
+      // but a night set to have no bedtime says so with a null
+      if (Object.keys(limits.nights ?? {}).length) set.nights = limits.nights;
       const day = await invoke<string>("save_limits", { set });
       setChanged(false);
       setSaid({ saved: `Saved. These limits judge from ${day} on; the days before keep the verdict they had.` });
@@ -252,7 +266,7 @@ export default function Setup() {
               </div>
               <div className="row">
                 <label>
-                  <input type="checkbox" checked={!!kind.bedtime} onChange={(e) => changeKind(name, { ...kind, bedtime: e.target.checked ? { at: "23:30", until: "07:00", lead_minutes: 30 } : null })} /> Bedtime
+                  <input type="checkbox" checked={!!kind.bedtime} onChange={(e) => changeKind(name, { ...kind, bedtime: e.target.checked ? { at: "23:30", until: "07:00", lead_minutes: 30 } : null })} /> Bedtime the night before
                 </label>
                 {kind.bedtime && (
                   <>
@@ -292,6 +306,54 @@ export default function Setup() {
           </div>
         </div>
       </div>
+
+      <details open={Object.keys(limits.nights ?? {}).length > 0} style={{ marginTop: "0.75rem" }}>
+        <summary className="dim" style={{ cursor: "pointer" }}>
+          Bedtime night by night — a night of the week may have its own, or none
+        </summary>
+        <div className="panel" style={{ marginTop: "0.5rem" }}>
+          {WEEKDAYS.map((name, weekday) => {
+            const nights = limits.nights ?? {};
+            const own = nights[weekday];
+            const rule = ruled(limits, weekday);
+            const setNight = (value: Bedtime | null | undefined) => {
+              const next = { ...nights };
+              if (value === undefined) delete next[weekday];
+              else next[weekday] = value;
+              change({ ...limits, nights: next });
+            };
+            return (
+              <div className="row" key={name}>
+                <span style={{ width: "6em" }}>{name} night</span>
+                <select
+                  value={own === undefined ? "rule" : own === null ? "none" : "own"}
+                  onChange={(e) => setNight(e.target.value === "rule" ? undefined : e.target.value === "none" ? null : (rule ?? { at: "23:30", until: "07:00", lead_minutes: 30 }))}
+                >
+                  <option value="rule">by the rule</option>
+                  <option value="own">its own</option>
+                  <option value="none">no bedtime</option>
+                </select>
+                {own ? (
+                  <>
+                    <input type="time" value={own.at} onChange={(e) => e.target.value && setNight({ ...own, at: e.target.value })} />
+                    <span className="dim">until</span>
+                    <input type="time" value={own.until} onChange={(e) => e.target.value && setNight({ ...own, until: e.target.value })} />
+                    <span className="dim">told</span>
+                    <input type="number" min={0} max={240} step={5} value={own.lead_minutes} onChange={(e) => setNight({ ...own, lead_minutes: Math.max(0, Number(e.target.value)) })} />
+                    <span className="dim">min ahead</span>
+                  </>
+                ) : (
+                  own === undefined && (
+                    <span className="dim">
+                      {rule ? `${rule.at} until ${rule.until}` : "none"} — before a {limits.week[(weekday + 1) % 7]}
+                    </span>
+                  )
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </details>
 
       <h2>Commitments</h2>
       <div className="panel">

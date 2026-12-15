@@ -97,6 +97,11 @@ pub struct LimitSet {
     /// cap and no bedtime.
     #[serde(default)]
     pub kinds: BTreeMap<String, KindLimits>,
+    /// A bedtime for one night of the week alone, by the weekday it
+    /// begins on (0 is Monday), in place of the rule. `null`: that
+    /// night has no bedtime.
+    #[serde(default)]
+    pub nights: BTreeMap<u8, Option<Bedtime>>,
     #[serde(default)]
     pub weekly_cap_minutes: Option<u32>,
     #[serde(default)]
@@ -108,6 +113,8 @@ pub struct LimitSet {
 pub struct KindLimits {
     #[serde(default)]
     pub daily_cap_minutes: Option<u32>,
+    /// For the night before a day of this kind: when to go to bed
+    /// follows from when to get up.
     #[serde(default)]
     pub bedtime: Option<Bedtime>,
 }

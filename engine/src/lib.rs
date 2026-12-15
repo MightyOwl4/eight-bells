@@ -120,6 +120,12 @@ fn validate(input: &Input) -> Result<(), String> {
                 set.made_on
             ));
         }
+        if let Some(night) = set.nights.keys().find(|n| **n > 6) {
+            return Err(format!(
+                "limits of {}: night {night} is not a day of the week (0 is Monday, 6 Sunday)",
+                set.made_on
+            ));
+        }
         for c in &set.commitments {
             if let Days::Weekdays(days) = &c.days {
                 if days.iter().any(|d| *d > 6) {
@@ -160,6 +166,7 @@ fn turn(set: Option<&LimitSet>) -> NaiveTime {
             set.kinds
                 .values()
                 .filter_map(|k| k.bedtime.as_ref())
+                .chain(set.nights.values().flatten())
                 .map(|b| b.until)
                 .min()
         })
@@ -258,6 +265,18 @@ struct Slot<'a> {
     lead_seconds: Option<i64>,
 }
 
+/// The bedtime of the night that begins in `day`: that night's own
+/// if it has one, else the one set for the kind of day that follows.
+fn bedtime_of(set: &LimitSet, day: NaiveDate) -> Option<&Bedtime> {
+    match set.nights.get(&(weekday(day) as u8)) {
+        Some(own) => own.as_ref(),
+        None => set
+            .kinds
+            .get(&set.week[weekday(next(day))])
+            .and_then(|k| k.bedtime.as_ref()),
+    }
+}
+
 /// The commitments whose slot begins in `day`, bedtime among them.
 fn slots(set: Option<&LimitSet>, day: NaiveDate) -> Vec<Slot<'_>> {
     let Some(set) = set else { return Vec::new() };
@@ -289,7 +308,7 @@ fn slots(set: Option<&LimitSet>, day: NaiveDate) -> Vec<Slot<'_>> {
             });
         }
     }
-    if let Some(bedtime) = set.kinds.get(kind).and_then(|k| k.bedtime.as_ref()) {
+    if let Some(bedtime) = bedtime_of(set, day) {
         let (from, to) = span(bedtime.at, bedtime.until);
         out.push(Slot {
             id: "bedtime",

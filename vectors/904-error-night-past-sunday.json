@@ -1,0 +1,61 @@
+{
+  "about": "A night of the week past Sunday is refused.",
+  "expected": {
+    "error": "limits of 2026-12-01: night 7 is not a day of the week (0 is Monday, 6 Sunday)"
+  },
+  "input": {
+    "limits": [
+      {
+        "kinds": {
+          "free day": {
+            "bedtime": {
+              "at": "03:00",
+              "until": "09:30"
+            }
+          },
+          "work day": {
+            "bedtime": {
+              "at": "01:30",
+              "until": "07:30"
+            }
+          }
+        },
+        "made_on": "2026-12-01",
+        "nights": {
+          "7": null
+        },
+        "week": [
+          "work day",
+          "work day",
+          "work day",
+          "work day",
+          "work day",
+          "free day",
+          "free day"
+        ]
+      }
+    ],
+    "now": "2026-12-21T12:00:00+02:00",
+    "range": {
+      "from": "2026-12-18",
+      "to": "2026-12-20"
+    },
+    "spans": [
+      {
+        "from": "2026-12-18T22:05:00+02:00",
+        "run_started": "2026-12-18T22:00:00+02:00",
+        "to": "2026-12-19T02:30:00+02:00"
+      },
+      {
+        "from": "2026-12-19T23:05:00+02:00",
+        "run_started": "2026-12-19T23:00:00+02:00",
+        "to": "2026-12-20T02:00:00+02:00"
+      },
+      {
+        "from": "2026-12-20T23:05:00+02:00",
+        "run_started": "2026-12-20T23:00:00+02:00",
+        "to": "2026-12-21T02:00:00+02:00"
+      }
+    ]
+  }
+}
