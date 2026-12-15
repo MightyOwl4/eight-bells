@@ -11,18 +11,66 @@ or touches the game's files.
 It reads the game's own log files on your machine. No account, nothing
 sent anywhere.
 
-Status: specification. Nothing to install yet. See
-`specs/001-eight-bells/spec.md`.
+## Install
+
+Windows 10 or 11. Take the installer from the
+[latest release](https://github.com/MightyOwl4/eight-bells/releases/latest)
+and run it. It installs for you alone and needs no administrator.
+
+The installer is not signed, so Windows will say it "protected your
+PC": choose **More info**, then **Run anyway**. If you would rather
+not, the source is here to read and build.
+
+Start Eight Bells from the Start menu. It keeps a small icon by the
+clock; closing its window leaves it there, keeping watch. **It does
+not yet start with Windows** — start it before you play.
+
+## Use
+
+- **Setup**: say which days are work days and which free, give each
+  kind a cap and a bedtime, the week a cap, and add the slots you
+  keep for something else. Everything is optional.
+- **Playtime**: four weeks of bars — how much you played against the
+  cap — with a mark above each day for every commitment kept or
+  broken, and the week you click drawn hour by hour.
+- **The tray icon**: what is left today, silence for 15 or 30
+  minutes, and a bell to try.
+
+Bedtime is for the night before a day of its kind: Friday's night
+takes the free day's bedtime, Sunday's the work day's. A day is your
+day, not the calendar's — it turns over where bedtime ends.
+
+Your limits and settings are two plain files in
+`%APPDATA%\io.github.mightyowl4.eightbells\`. Uninstalling leaves
+them.
+
+Good to know:
+
+- A bell is a sound and a Windows notification. Windows hides
+  notifications while a game is full screen (its own "do not
+  disturb"); the sound still rings.
+- Playtime is time in the universe. The menus and the loading do not
+  count against a cap, but a commitment or bedtime rings as long as
+  the game runs at all.
+- It reads the logs the game keeps in its `logbackups` folders, so
+  it knows your past from the first start.
 
 ## What is in here
 
-- the **engine** that judges playtime against limits (Rust; also
-  built as a Python extension and as WebAssembly, for other tools to
-  use),
-- the **standalone app** (Tauri + React).
+- `engine/` — judges playtime against limits. Rust; it knows no game
+  and keeps nothing: facts in, verdicts out, the same for every
+  caller. `vectors/` holds its rules as worked cases.
+- `sources/sclog/` — reads Star Citizen's logs into runs and stays.
+- `app/` — the standalone app (Tauri + React).
+- `specs/` — what it is to do and why, before how.
 
-[SC Bosun](https://sc-bosun.space) carries the same engine for its own
-users.
+[SC Bosun](https://sc-bosun.space) is to carry the same engine for its
+own users, as a Python extension and as WebAssembly; neither is built
+yet.
+
+Building needs only Docker: `make front`, `make lint`, `make test`.
+The Windows app itself is built by CI. See `CLAUDE.md` for the rules
+of the house.
 
 ## Licence
 

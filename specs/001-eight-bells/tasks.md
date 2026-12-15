@@ -76,6 +76,8 @@ starts when the ones above it that it needs are done.
 
 - [ ] T24 Python binding (PyO3, abi3 wheel) and its vectors run.
 - [ ] T25 WebAssembly binding (npm package) and its vectors run.
-- [ ] T26 Release workflow on a tag: installer, wheel, npm package.
+- [x] T26 Release workflow on a tag: the installer (0.1.0).
+- [ ] T26a The wheel and the npm package in the release, once T24
+      and T25 exist.
 - [ ] T27 Site: home, contributing, about; Pages switched on.
 - [ ] T28 The repository goes public.

@@ -75,3 +75,12 @@ stock site's copy can carry narrower terms than the original. Only
 material that may be redistributed as a file (CC0, CC BY, MIT and the
 like) goes in the repo; a stock-site licence that forbids passing the
 file on does not qualify.
+
+## Releases
+
+Only when the owner asks for one. The version stands in
+`app/src-tauri/tauri.conf.json` (and the three `Cargo.toml`s and
+`app/package.json` beside it); `CHANGELOG.md` gets a `## <version> —
+<date>` part written for people who use the app. Once CI is green on
+`main`, the tag `v<version>` on that commit makes the release
+(`.github/workflows/release.yml`).

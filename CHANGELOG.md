@@ -1,0 +1,32 @@
+# Changelog
+
+## 0.1.0 — 2026-12-16
+
+The first version: a watch is kept.
+
+- Limits you set yourself, each of them optional: a cap for a work
+  day and for a free day, a cap for the week, slots of the week kept
+  for something else with or without some play allowed in them, and a
+  bedtime with a warning ahead. Bedtime is for the night before a day
+  of its kind, and any night of the week may have its own.
+- Bells: a ship's bell ahead of a cap, at it, and now and then past
+  it; a heavy toll when a commitment is broken, again every ten
+  minutes; eight bells at bedtime. Each with a Windows notification.
+  Opening the launcher with nothing left shows a small window
+  instead, and makes no sound.
+- A sound of your own for any bell, and for any one commitment; a
+  volume; silence for 15 or 30 minutes from the tray.
+- Playtime: four weeks of bars against a scale of hours — the main
+  colour within the cap, yellow past it, red past one and a half
+  times — with a mark above each day for every commitment kept,
+  broken or still to come, and the week you choose drawn hour by
+  hour. As far back as the game's logs go.
+- It reads the game's own logs, finds the game by itself, and counts
+  a run once however many channel folders hold a copy of its log.
+- Changing your limits leaves the days before as they were judged.
+
+Not yet: starting with Windows, a signed installer, dragging slots on
+the week in Setup, statistics.
+
+Windows hides notifications while a game is full screen; the sound
+still rings.
