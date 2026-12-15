@@ -148,7 +148,7 @@ function Week({ limits, onKind }: { limits: Limits; onKind: (weekday: number, ki
   );
 }
 
-export default function Setup() {
+export default function Setup({ files }: { files: string[] }) {
   const [limits, setLimits] = useState<Limits | null>(null);
   const [settings, setSettings] = useState<Settings>({});
   const [said, setSaid] = useState<{ error?: string; saved?: string }>({});
@@ -440,6 +440,12 @@ export default function Setup() {
         <div className="dim" style={{ marginTop: "0.4rem" }}>
           Changes to the bells are kept as you make them.
         </div>
+      </div>
+      <div className="dim" style={{ marginTop: "1rem", fontSize: 12 }}>
+        Kept in plain files, yours to read, copy or edit:
+        {files.map((file) => (
+          <div key={file}>{file}</div>
+        ))}
       </div>
     </>
   );

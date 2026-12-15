@@ -3,20 +3,26 @@
 
 use std::{path::PathBuf, time::SystemTime};
 
-use chrono::{DateTime, FixedOffset, Local, TimeDelta, Utc};
-use eight_bells_engine::{DayRange, Input, LimitSet, Output, Presence, PresenceState, Span, judge};
+use chrono::{DateTime, FixedOffset, Local, NaiveDate, TimeDelta, Utc};
+use eight_bells_engine::{
+    DayRange, Input, LimitSet, Output, Presence, PresenceState, Span, day_at, judge,
+};
 use eight_bells_sclog::{Follower, Run, backups, find, read_log};
 
 use crate::presence::{Eye, Running};
 
-/// The days the report covers, today included.
-const DAYS_BACK: i64 = 56;
+/// The most days the engine judges at once.
+const MOST_DAYS: i64 = 800;
 
 pub struct Watch {
     pub installs: Vec<find::Install>,
     /// The runs in the kept logs, read once.
     past: Vec<Run>,
     followers: Vec<Follower>,
+    /// The runs in the live logs, as of the last look.
+    live: Vec<Run>,
+    /// Counts up when the limits were read anew.
+    pub limits_version: u64,
     eye: Eye,
     /// When the engine was last asked: bells since then are due.
     asked: Option<DateTime<FixedOffset>>,
@@ -30,6 +36,9 @@ pub struct Watch {
 pub struct Look {
     pub output: Output,
     pub running: Running,
+    pub in_universe: bool,
+    /// The player's day now.
+    pub today: NaiveDate,
 }
 
 impl Watch {
@@ -52,6 +61,8 @@ impl Watch {
             installs,
             past,
             followers,
+            live: Vec::new(),
+            limits_version: 0,
             eye: Eye::new(),
             asked: None,
             limits_path,
@@ -61,6 +72,8 @@ impl Watch {
         }
     }
 
+    /// What is running, what is left, which bells are due. Asked
+    /// every couple of seconds, so it judges the last days only.
     pub fn look(
         &mut self,
         now: DateTime<Local>,
@@ -70,15 +83,14 @@ impl Watch {
         let running = self.eye.look();
         let game_running = matches!(running, Running::Game { .. });
 
-        let mut runs: Vec<&Run> = self.past.iter().collect();
-        let mut live = Vec::new();
+        self.live.clear();
         for follower in &mut self.followers {
             // a log that cannot be read this once is read the next time
             let _ = follower.poll();
-            live.extend(follower.run(game_running));
+            self.live.extend(follower.run(game_running));
         }
-        runs.extend(live.iter());
-        let in_universe = live
+        let in_universe = self
+            .live
             .iter()
             .any(|run| run.stays.last().is_some_and(|s| s.to.is_none()));
 
@@ -101,10 +113,11 @@ impl Watch {
         let now = now.fixed_offset();
         let input = Input {
             now,
-            spans: spans(&runs),
+            spans: self.spans(),
             limits: self.limits.clone(),
+            // the player's day may still be yesterday's
             range: DayRange {
-                from: today - TimeDelta::days(DAYS_BACK - 1),
+                from: today - TimeDelta::days(1),
                 to: today,
             },
             presence,
@@ -113,7 +126,55 @@ impl Watch {
         };
         let output = judge(&input)?;
         self.asked = Some(now);
-        Ok(Look { output, running })
+        Ok(Look {
+            output,
+            running,
+            in_universe,
+            today: day_at(&self.limits, now),
+        })
+    }
+
+    /// Every day there is a log for, judged: for the chart. Asked
+    /// now and then, not at every look.
+    pub fn history(&self, now: DateTime<Local>) -> Result<Output, String> {
+        let today = now.date_naive();
+        let first = self
+            .past
+            .iter()
+            .chain(&self.live)
+            .map(|run| local(run.started).date_naive())
+            .min()
+            .unwrap_or(today)
+            // the engine judges so many days at once and no more
+            .max(today - TimeDelta::days(MOST_DAYS - 1));
+        judge(&Input {
+            now: now.fixed_offset(),
+            spans: self.spans(),
+            limits: self.limits.clone(),
+            range: DayRange {
+                from: first,
+                to: today,
+            },
+            presence: Presence::default(),
+            since: None,
+            silenced_until: None,
+        })
+    }
+
+    /// The game's runs as the engine takes them: each stay in the
+    /// universe, in local time, with the start of its run.
+    fn spans(&self) -> Vec<Span> {
+        self.past
+            .iter()
+            .chain(&self.live)
+            .flat_map(|run| {
+                run.stays.iter().map(|stay| Span {
+                    run_started: local(run.started),
+                    from: local(stay.from),
+                    to: stay.to.map(local),
+                })
+            })
+            .collect()
     }
 
     /// Reads `limits.json` when it is new or was changed. A file
@@ -126,6 +187,7 @@ impl Watch {
             return;
         }
         self.limits_read = changed;
+        self.limits_version += 1;
         if changed.is_none() {
             self.limits.clear();
             self.limits_error = None;
@@ -149,18 +211,4 @@ impl Watch {
 
 fn local(at: DateTime<Utc>) -> DateTime<FixedOffset> {
     at.with_timezone(&Local).fixed_offset()
-}
-
-/// The game's runs as the engine takes them: each stay in the
-/// universe, in local time, with the start of its run.
-fn spans(runs: &[&Run]) -> Vec<Span> {
-    runs.iter()
-        .flat_map(|run| {
-            run.stays.iter().map(|stay| Span {
-                run_started: local(run.started),
-                from: local(stay.from),
-                to: stay.to.map(local),
-            })
-        })
-        .collect()
 }

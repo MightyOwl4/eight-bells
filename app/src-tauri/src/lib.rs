@@ -34,11 +34,15 @@ use crate::{
 
 /// How often the watch looks.
 const LOOK_EVERY: Duration = Duration::from_secs(2);
+/// How often the whole history is judged anew while nothing else changes.
+const HISTORY_EVERY: TimeDelta = TimeDelta::seconds(30);
 
 /// What the watch and the window share.
 #[derive(Default)]
 struct Shared {
     report: Option<Report>,
+    /// Every day there is a log for, judged.
+    history: Option<Output>,
     silenced_until: Option<DateTime<Local>>,
     /// Asked for from the tray: ring one bell, to hear and see it.
     try_a_bell: bool,
@@ -60,8 +64,11 @@ impl Board {
 /// What the window shows: the engine's answer and where it came from.
 #[derive(Clone, Serialize)]
 struct Report {
+    /// What is left and the bells; of days, only the last two.
     output: Output,
-    /// `nothing | launcher | game`
+    /// The player's day now.
+    today: chrono::NaiveDate,
+    /// `nothing | launcher | game | universe`
     running: &'static str,
     /// The channel folders whose logs are read.
     installs: Vec<String>,
@@ -75,6 +82,11 @@ struct Report {
 #[tauri::command]
 fn report(board: State<Board>) -> Option<Report> {
     board.open().report.clone()
+}
+
+#[tauri::command]
+fn history(board: State<Board>) -> Option<Output> {
+    board.open().history.clone()
 }
 
 /// What the splash window is to say.
@@ -145,6 +157,8 @@ fn keep_watch(app: AppHandle, board: Board) {
     let mut settings = SettingsFile::new(settings_path.clone());
     let mut watch = Watch::begin(limits_file.clone());
     let bellman = app.state::<Bellman>();
+    // what the history was last judged for, and when
+    let mut judged: Option<(u64, &'static str, chrono::NaiveDate, DateTime<Local>)> = None;
     loop {
         let now = Local::now();
         settings.refresh();
@@ -202,13 +216,32 @@ fn keep_watch(app: AppHandle, board: Board) {
                 if let Some(tray) = app.tray_by_id("main") {
                     let _ = tray.set_tooltip(Some(words::tooltip(&look.output.left)));
                 }
+                let running = match look.running {
+                    Running::Nothing => "nothing",
+                    Running::Launcher { .. } => "launcher",
+                    Running::Game { .. } if look.in_universe => "universe",
+                    Running::Game { .. } => "game",
+                };
+                // the history: when something changed, and now and
+                // then while play goes on
+                let state = (watch.limits_version, running, look.today);
+                let stale = judged.is_none_or(|(version, was, day, at)| {
+                    (version, was, day) != state || now - at >= HISTORY_EVERY
+                });
+                if stale {
+                    match watch.history(now) {
+                        Ok(history) => {
+                            let _ = app.emit("history", &history);
+                            board.open().history = Some(history);
+                            judged = Some((state.0, state.1, state.2, now));
+                        }
+                        Err(why) => log::fault(&format!("the history could not be judged: {why}")),
+                    }
+                }
                 let report = Report {
                     output: look.output,
-                    running: match look.running {
-                        Running::Nothing => "nothing",
-                        Running::Launcher { .. } => "launcher",
-                        Running::Game { .. } => "game",
-                    },
+                    today: look.today,
+                    running,
                     installs: watch
                         .installs
                         .iter()
@@ -254,6 +287,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             report,
+            history,
             splash,
             dismiss_splash,
             setup::limits_now,

@@ -48,7 +48,7 @@ function amount(d: Day): string {
   return d.played_seconds > cap * 1.5 ? "far" : d.played_seconds > cap ? "past" : "";
 }
 
-export default function WeekView({ days, monday, onWeek, onClose }: { days: Day[]; monday: string; onWeek: (monday: string) => void; onClose: () => void }) {
+export default function WeekView({ days, monday, today }: { days: Day[]; monday: string; today: string }) {
   const week = WEEKDAYS.map((_, i) => shifted(monday, i));
   const byDay = new Map(days.map((d) => [d.day, d]));
   // where play is red: inside a broken commitment, from the moment it broke
@@ -56,29 +56,14 @@ export default function WeekView({ days, monday, onWeek, onClose }: { days: Day[
   const first = week.map((d) => byDay.get(d)).find(Boolean);
   const turn = first ? new Date(first.from) : null;
   const marks = [0, 3, 6, 9, 12, 15, 18, 21];
-  const earlier = days.length > 0 && shifted(monday, -1) >= days[0].day;
-  const later = days.length > 0 && shifted(monday, 7) <= days[days.length - 1].day;
 
   return (
     <>
-      <div className="row" style={{ marginTop: "1.2rem" }}>
-        <button className="plain" onClick={onClose}>
-          Back to the chart
-        </button>
-        <button className="plain" disabled={!earlier} onClick={() => onWeek(shifted(monday, -7))}>
-          Earlier
-        </button>
-        <button className="plain" disabled={!later} onClick={() => onWeek(shifted(monday, 7))}>
-          Later
-        </button>
-        <span className="dim">
-          The week of {dateOf(monday).toLocaleDateString(undefined, { day: "numeric", month: "long" })}
-        </span>
-      </div>
+      <h2>The week of {dateOf(monday).toLocaleDateString(undefined, { day: "numeric", month: "long" })}</h2>
       <div className="week" style={{ marginTop: "0.75rem" }}>
         <div />
         {week.map((day, i) => (
-          <div className="head" key={day}>
+          <div className={day === today ? "head today" : "head"} key={day}>
             {WEEKDAYS[i]} {day.slice(8)}
             <div className="dim" style={{ fontSize: 11 }}>{byDay.get(day)?.kind ?? " "}</div>
           </div>
