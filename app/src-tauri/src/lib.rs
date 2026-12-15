@@ -237,6 +237,18 @@ pub fn run() {
             show_main(app)
         }))
         .plugin(tauri_plugin_notification::init())
+        // the main window comes back where and as large as it was left;
+        // not whether it showed — it is hidden to the tray, not closed
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(
+                    tauri_plugin_window_state::StateFlags::SIZE
+                        | tauri_plugin_window_state::StateFlags::POSITION
+                        | tauri_plugin_window_state::StateFlags::MAXIMIZED,
+                )
+                .with_denylist(&["splash"])
+                .build(),
+        )
         .manage(Board::default())
         .manage(Bellman::start())
         .plugin(tauri_plugin_dialog::init())
