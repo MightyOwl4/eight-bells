@@ -106,6 +106,20 @@ fn validate(input: &Input) -> Result<(), String> {
         return Err(format!("range: more than {MAX_DAYS} days"));
     }
     for set in &input.limits {
+        let mut ids: Vec<&str> = set.commitments.iter().map(|c| c.id.as_str()).collect();
+        ids.sort_unstable();
+        if let Some(pair) = ids.windows(2).find(|pair| pair[0] == pair[1]) {
+            return Err(format!(
+                "limits of {}: two commitments share the id {:?}",
+                set.made_on, pair[0]
+            ));
+        }
+        if ids.contains(&"bedtime") {
+            return Err(format!(
+                "limits of {}: the id \"bedtime\" is kept for bedtime",
+                set.made_on
+            ));
+        }
         for c in &set.commitments {
             if let Days::Weekdays(days) = &c.days {
                 if days.iter().any(|d| *d > 6) {

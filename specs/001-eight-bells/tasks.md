@@ -22,7 +22,7 @@ starts when the ones above it that it needs are done.
       running, until the next commitment.
 - [x] T08 `due`: the bells due now and the time of the next one;
       `launcher | game | universe`; `silenced_until`.
-- [ ] T09 Vectors for every rule in the spec, one file per rule;
+- [x] T09 Vectors for every rule in the spec, one file per rule;
       input validation and its errors.
 - [ ] T10 Concepts pages of the site, written from the vectors.
 

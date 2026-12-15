@@ -1,0 +1,40 @@
+{
+  "about": "Days of the week run 0, Monday, to 6.",
+  "expected": {
+    "error": "commitment \"x\": weekdays run 0 (Monday) to 6"
+  },
+  "input": {
+    "limits": [
+      {
+        "commitments": [
+          {
+            "days": {
+              "weekdays": [
+                7
+              ]
+            },
+            "from": "07:00",
+            "id": "x",
+            "name": "X",
+            "to": "09:00"
+          }
+        ],
+        "made_on": "2026-12-01",
+        "week": [
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day"
+        ]
+      }
+    ],
+    "now": "2026-12-14T12:00:00+02:00",
+    "range": {
+      "from": "2026-12-14",
+      "to": "2026-12-14"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "about": "Two slots overlap: the evening, one hour allowed, and dinner inside it, none allowed. Twenty minutes of play at 19:30 keep the first and break the second. Each is judged on its own.",
+  "expected": {
+    "bells": {
+      "due": [],
+      "next": null
+    },
+    "days": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "colour": "broken",
+        "commitments": [
+          {
+            "allowance_seconds": 3600,
+            "broken_at": null,
+            "from": "2026-12-14T18:00:00",
+            "id": "evening",
+            "name": "Evening",
+            "played_seconds": 1200,
+            "state": "kept",
+            "to": "2026-12-14T22:00:00"
+          },
+          {
+            "allowance_seconds": 0,
+            "broken_at": "2026-12-14T19:30:00",
+            "from": "2026-12-14T19:00:00",
+            "id": "dinner",
+            "name": "Dinner",
+            "played_seconds": 1200,
+            "state": "broken",
+            "to": "2026-12-14T20:00:00"
+          }
+        ],
+        "day": "2026-12-14",
+        "from": "2026-12-14T06:00:00",
+        "kind": "day",
+        "limits_changed": false,
+        "played_seconds": 1200
+      }
+    ],
+    "left": {
+      "commitment": null,
+      "next_commitment": {
+        "from": "2026-12-15T18:00:00",
+        "id": "evening",
+        "name": "Evening"
+      },
+      "today_seconds": null,
+      "week_seconds": null
+    },
+    "weeks": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "played_seconds": 1200,
+        "week": "2026-12-14"
+      }
+    ]
+  },
+  "input": {
+    "limits": [
+      {
+        "commitments": [
+          {
+            "allowance_minutes": 60,
+            "days": {
+              "kind": "day"
+            },
+            "from": "18:00",
+            "id": "evening",
+            "name": "Evening",
+            "to": "22:00"
+          },
+          {
+            "days": {
+              "kind": "day"
+            },
+            "from": "19:00",
+            "id": "dinner",
+            "name": "Dinner",
+            "to": "20:00"
+          }
+        ],
+        "made_on": "2026-12-01",
+        "week": [
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day"
+        ]
+      }
+    ],
+    "now": "2026-12-15T12:00:00+02:00",
+    "range": {
+      "from": "2026-12-14",
+      "to": "2026-12-14"
+    },
+    "spans": [
+      {
+        "from": "2026-12-14T19:30:00+02:00",
+        "run_started": "2026-12-14T19:30:00+02:00",
+        "to": "2026-12-14T19:50:00+02:00"
+      }
+    ]
+  }
+}

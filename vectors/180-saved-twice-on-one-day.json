@@ -1,0 +1,86 @@
+{
+  "about": "Limits saved twice on the same day: the later one in the list stands. Ninety minutes are within the second cap of three hours, not stretched by the first of one.",
+  "expected": {
+    "bells": {
+      "due": [],
+      "next": null
+    },
+    "days": [
+      {
+        "cap": "within",
+        "cap_minutes": 180,
+        "colour": "ok",
+        "commitments": [],
+        "day": "2026-12-14",
+        "from": "2026-12-14T06:00:00",
+        "kind": "day",
+        "limits_changed": false,
+        "played_seconds": 5400
+      }
+    ],
+    "left": {
+      "commitment": null,
+      "next_commitment": null,
+      "today_seconds": 10800,
+      "week_seconds": null
+    },
+    "weeks": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "played_seconds": 5400,
+        "week": "2026-12-14"
+      }
+    ]
+  },
+  "input": {
+    "limits": [
+      {
+        "kinds": {
+          "day": {
+            "daily_cap_minutes": 60
+          }
+        },
+        "made_on": "2026-12-01",
+        "week": [
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day"
+        ]
+      },
+      {
+        "kinds": {
+          "day": {
+            "daily_cap_minutes": 180
+          }
+        },
+        "made_on": "2026-12-01",
+        "week": [
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day"
+        ]
+      }
+    ],
+    "now": "2026-12-15T12:00:00+02:00",
+    "range": {
+      "from": "2026-12-14",
+      "to": "2026-12-14"
+    },
+    "spans": [
+      {
+        "from": "2026-12-14T10:00:00+02:00",
+        "run_started": "2026-12-14T10:00:00+02:00",
+        "to": "2026-12-14T11:30:00+02:00"
+      }
+    ]
+  }
+}

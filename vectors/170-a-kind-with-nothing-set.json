@@ -1,0 +1,69 @@
+{
+  "about": "Work days have a cap, free days have nothing set. Ten hours on a Saturday are not judged: no cap, the day is ok.",
+  "expected": {
+    "bells": {
+      "due": [],
+      "next": null
+    },
+    "days": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "colour": "ok",
+        "commitments": [],
+        "day": "2026-12-19",
+        "from": "2026-12-19T06:00:00",
+        "kind": "free day",
+        "limits_changed": false,
+        "played_seconds": 36000
+      }
+    ],
+    "left": {
+      "commitment": null,
+      "next_commitment": null,
+      "today_seconds": null,
+      "week_seconds": null
+    },
+    "weeks": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "played_seconds": 36000,
+        "week": "2026-12-14"
+      }
+    ]
+  },
+  "input": {
+    "limits": [
+      {
+        "kinds": {
+          "work day": {
+            "daily_cap_minutes": 120
+          }
+        },
+        "made_on": "2026-12-01",
+        "week": [
+          "work day",
+          "work day",
+          "work day",
+          "work day",
+          "work day",
+          "free day",
+          "free day"
+        ]
+      }
+    ],
+    "now": "2026-12-20T12:00:00+02:00",
+    "range": {
+      "from": "2026-12-19",
+      "to": "2026-12-19"
+    },
+    "spans": [
+      {
+        "from": "2026-12-19T10:00:00+02:00",
+        "run_started": "2026-12-19T10:00:00+02:00",
+        "to": "2026-12-19T20:00:00+02:00"
+      }
+    ]
+  }
+}

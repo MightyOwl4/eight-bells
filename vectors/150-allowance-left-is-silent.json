@@ -1,0 +1,100 @@
+{
+  "about": "Inside the evening slot with one hour allowed and 25 minutes used: nothing is due. The next bell is the moment the hour runs out, 20:05, should play go on.",
+  "expected": {
+    "bells": {
+      "due": [],
+      "next": "2026-12-14T20:05:00"
+    },
+    "days": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "colour": "ok",
+        "commitments": [
+          {
+            "allowance_seconds": 3600,
+            "broken_at": null,
+            "from": "2026-12-14T18:00:00",
+            "id": "evening",
+            "name": "Evening",
+            "played_seconds": 1500,
+            "state": "pending",
+            "to": "2026-12-14T22:00:00"
+          }
+        ],
+        "day": "2026-12-14",
+        "from": "2026-12-14T06:00:00",
+        "kind": "day",
+        "limits_changed": false,
+        "played_seconds": 1500
+      }
+    ],
+    "left": {
+      "commitment": {
+        "id": "evening",
+        "name": "Evening",
+        "seconds": 2100,
+        "until": "2026-12-14T22:00:00"
+      },
+      "next_commitment": {
+        "from": "2026-12-15T18:00:00",
+        "id": "evening",
+        "name": "Evening"
+      },
+      "today_seconds": null,
+      "week_seconds": null
+    },
+    "weeks": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "played_seconds": 1500,
+        "week": "2026-12-14"
+      }
+    ]
+  },
+  "input": {
+    "limits": [
+      {
+        "commitments": [
+          {
+            "allowance_minutes": 60,
+            "days": {
+              "kind": "day"
+            },
+            "from": "18:00",
+            "id": "evening",
+            "name": "Evening",
+            "to": "22:00"
+          }
+        ],
+        "made_on": "2026-12-01",
+        "week": [
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day"
+        ]
+      }
+    ],
+    "now": "2026-12-14T19:30:00+02:00",
+    "presence": {
+      "since": "2026-12-14T19:00:00+02:00",
+      "state": "universe"
+    },
+    "range": {
+      "from": "2026-12-14",
+      "to": "2026-12-14"
+    },
+    "since": "2026-12-14T19:00:00+02:00",
+    "spans": [
+      {
+        "from": "2026-12-14T19:05:00+02:00",
+        "run_started": "2026-12-14T19:00:00+02:00"
+      }
+    ]
+  }
+}

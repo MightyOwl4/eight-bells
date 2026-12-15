@@ -1,0 +1,108 @@
+{
+  "about": "The morning run allows no play. The game is started at 08:12, inside the slot: the bell is due at once, though the universe was never entered, and comes back at 08:22.",
+  "expected": {
+    "bells": {
+      "due": [
+        {
+          "at": "2026-12-14T08:12:00",
+          "id": "run",
+          "kind": "commitment",
+          "name": "Better go run",
+          "splash": false
+        }
+      ],
+      "next": "2026-12-14T08:22:00"
+    },
+    "days": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "colour": "ok",
+        "commitments": [
+          {
+            "allowance_seconds": 0,
+            "broken_at": null,
+            "from": "2026-12-14T07:00:00",
+            "id": "run",
+            "name": "Better go run",
+            "played_seconds": 0,
+            "state": "pending",
+            "to": "2026-12-14T09:00:00"
+          }
+        ],
+        "day": "2026-12-14",
+        "from": "2026-12-14T06:00:00",
+        "kind": "day",
+        "limits_changed": false,
+        "played_seconds": 0
+      }
+    ],
+    "left": {
+      "commitment": {
+        "id": "run",
+        "name": "Better go run",
+        "seconds": 0,
+        "until": "2026-12-14T09:00:00"
+      },
+      "next_commitment": {
+        "from": "2026-12-15T07:00:00",
+        "id": "run",
+        "name": "Better go run"
+      },
+      "today_seconds": null,
+      "week_seconds": null
+    },
+    "weeks": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "played_seconds": 0,
+        "week": "2026-12-14"
+      }
+    ]
+  },
+  "input": {
+    "limits": [
+      {
+        "commitments": [
+          {
+            "days": {
+              "weekdays": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "from": "07:00",
+            "id": "run",
+            "name": "Better go run",
+            "to": "09:00"
+          }
+        ],
+        "made_on": "2026-12-01",
+        "week": [
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day"
+        ]
+      }
+    ],
+    "now": "2026-12-14T08:12:00+02:00",
+    "presence": {
+      "since": "2026-12-14T08:12:00+02:00",
+      "state": "game"
+    },
+    "range": {
+      "from": "2026-12-14",
+      "to": "2026-12-14"
+    },
+    "since": "2026-12-14T08:11:00+02:00",
+    "spans": []
+  }
+}

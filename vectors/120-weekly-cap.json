@@ -1,0 +1,109 @@
+{
+  "about": "Five hours a week and no daily cap. Two hours on Monday, two on Tuesday, and in the universe on Wednesday since 18:00: the week's cap was reached at 19:00, which is due, and at 19:10 the week is stretched. No day is, for want of a daily cap; a stretched week does not colour a day.",
+  "expected": {
+    "bells": {
+      "due": [
+        {
+          "at": "2026-12-16T19:00:00",
+          "id": null,
+          "kind": "week_reached",
+          "name": null,
+          "splash": false
+        }
+      ],
+      "next": "2026-12-16T19:30:00"
+    },
+    "days": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "colour": "ok",
+        "commitments": [],
+        "day": "2026-12-14",
+        "from": "2026-12-14T06:00:00",
+        "kind": "day",
+        "limits_changed": false,
+        "played_seconds": 7200
+      },
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "colour": "ok",
+        "commitments": [],
+        "day": "2026-12-15",
+        "from": "2026-12-15T06:00:00",
+        "kind": "day",
+        "limits_changed": false,
+        "played_seconds": 7200
+      },
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "colour": "ok",
+        "commitments": [],
+        "day": "2026-12-16",
+        "from": "2026-12-16T06:00:00",
+        "kind": "day",
+        "limits_changed": false,
+        "played_seconds": 4200
+      }
+    ],
+    "left": {
+      "commitment": null,
+      "next_commitment": null,
+      "today_seconds": null,
+      "week_seconds": -600
+    },
+    "weeks": [
+      {
+        "cap": "stretched",
+        "cap_minutes": 300,
+        "played_seconds": 18600,
+        "week": "2026-12-14"
+      }
+    ]
+  },
+  "input": {
+    "limits": [
+      {
+        "made_on": "2026-12-01",
+        "week": [
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day"
+        ],
+        "weekly_cap_minutes": 300
+      }
+    ],
+    "now": "2026-12-16T19:10:00+02:00",
+    "presence": {
+      "since": "2026-12-16T17:55:00+02:00",
+      "state": "universe"
+    },
+    "range": {
+      "from": "2026-12-14",
+      "to": "2026-12-16"
+    },
+    "since": "2026-12-16T18:50:00+02:00",
+    "spans": [
+      {
+        "from": "2026-12-14T18:00:00+02:00",
+        "run_started": "2026-12-14T18:00:00+02:00",
+        "to": "2026-12-14T20:00:00+02:00"
+      },
+      {
+        "from": "2026-12-15T18:00:00+02:00",
+        "run_started": "2026-12-15T18:00:00+02:00",
+        "to": "2026-12-15T20:00:00+02:00"
+      },
+      {
+        "from": "2026-12-16T18:00:00+02:00",
+        "run_started": "2026-12-16T17:55:00+02:00"
+      }
+    ]
+  }
+}

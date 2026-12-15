@@ -1,0 +1,44 @@
+{
+  "about": "The id \"bedtime\" is the engine's own.",
+  "expected": {
+    "error": "limits of 2026-12-01: the id \"bedtime\" is kept for bedtime"
+  },
+  "input": {
+    "limits": [
+      {
+        "commitments": [
+          {
+            "days": {
+              "weekdays": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "from": "07:00",
+            "id": "bedtime",
+            "name": "Better go run",
+            "to": "09:00"
+          }
+        ],
+        "made_on": "2026-12-01",
+        "week": [
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day"
+        ]
+      }
+    ],
+    "now": "2026-12-14T12:00:00+02:00",
+    "range": {
+      "from": "2026-12-14",
+      "to": "2026-12-14"
+    }
+  }
+}
