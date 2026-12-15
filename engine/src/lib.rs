@@ -1,6 +1,6 @@
 //! The judging: limits the player set, the time they spent in the
-//! universe and the time now go in; what is stretched and what is
-//! broken comes out.
+//! universe and the time now go in; what is stretched, what is
+//! broken, what is left and which bells are due come out.
 //!
 //! No file, no clock, no game, no state between calls. Every time is
 //! the local time of the player's machine; a clock change shifts one
@@ -10,6 +10,7 @@
 //! to the next one. A run of the game belongs to the day it was
 //! started in, and so does a commitment whose slot begins in it.
 
+mod bells;
 pub mod model;
 
 use std::collections::BTreeMap;
@@ -53,22 +54,33 @@ pub fn judge(input: &Input) -> Result<Output, String> {
         day = next(day);
     }
 
+    let today = day_of(&sets, now);
     let mut weeks = Vec::new();
     let mut monday = monday_of(input.range.from);
     while monday <= input.range.to {
-        weeks.push(week_verdict(&sets, monday, day_of(&sets, now), &by_day));
+        weeks.push(week_verdict(&sets, monday, today, &by_day));
         monday += TimeDelta::days(7);
     }
 
-    Ok(Output { days, weeks })
+    let (left, bells) = bells::now(input, &sets, &played, &by_day, now);
+    Ok(Output {
+        days,
+        weeks,
+        left,
+        bells,
+    })
 }
 
 /// One stretch in the universe, in local time, on the day its run
 /// was started in.
+#[derive(Clone, Copy)]
 struct Played {
     day: NaiveDate,
     from: NaiveDateTime,
+    /// Now, for a stretch still running.
     to: NaiveDateTime,
+    /// Still in the universe.
+    open: bool,
 }
 
 fn played(input: &Input, sets: &[&LimitSet], now: NaiveDateTime) -> Vec<Played> {
@@ -79,8 +91,9 @@ fn played(input: &Input, sets: &[&LimitSet], now: NaiveDateTime) -> Vec<Played> 
             day: day_of(sets, s.run_started.naive_local()),
             from: s.from.naive_local(),
             to: s.to.map_or(now, |t| t.naive_local()),
+            open: s.to.is_none(),
         })
-        .filter(|p| p.to > p.from)
+        .filter(|p| p.to > p.from || (p.open && p.to == p.from))
         .collect()
 }
 
@@ -154,6 +167,11 @@ fn next(day: NaiveDate) -> NaiveDate {
     day + TimeDelta::days(1)
 }
 
+fn daily_cap(set: Option<&LimitSet>, day: NaiveDate) -> Option<u32> {
+    let set = set?;
+    set.kinds.get(&set.week[weekday(day)])?.daily_cap_minutes
+}
+
 fn cap_state(played_seconds: i64, cap_minutes: Option<u32>) -> CapState {
     match cap_minutes {
         Some(cap) if played_seconds > i64::from(cap) * 60 => CapState::Stretched,
@@ -169,15 +187,15 @@ fn day_verdict(
     now: NaiveDateTime,
 ) -> DayVerdict {
     let set = in_force(sets, day);
-    let turn = turn(set);
     let kind = set.map(|s| s.week[weekday(day)].clone());
-    let cap_minutes = set
-        .zip(kind.as_ref())
-        .and_then(|(s, k)| s.kinds.get(k))
-        .and_then(|k| k.daily_cap_minutes);
+    let cap_minutes = daily_cap(set, day);
     let played_seconds = by_day.get(&day).copied().unwrap_or(0);
     let cap = cap_state(played_seconds, cap_minutes);
-    let commitments = set.map_or_else(Vec::new, |s| occurrences(s, day, turn, played, now));
+    let mut commitments: Vec<Occurrence> = slots(set, day)
+        .iter()
+        .map(|slot| slot.occurrence(played, now))
+        .collect();
+    commitments.sort_by_key(|o| o.from);
 
     let broken = commitments
         .iter()
@@ -196,7 +214,7 @@ fn day_verdict(
 
     DayVerdict {
         day,
-        from: day.and_time(turn),
+        from: day.and_time(turn(set)),
         kind,
         played_seconds,
         cap_minutes,
@@ -207,17 +225,30 @@ fn day_verdict(
     }
 }
 
-/// The commitments whose slot begins in `day`, bedtime among them,
-/// earliest first.
-fn occurrences(
-    set: &LimitSet,
-    day: NaiveDate,
-    turn: NaiveTime,
-    played: &[Played],
-    now: NaiveDateTime,
-) -> Vec<Occurrence> {
+/// A commitment on one day: its slot and what it allows.
+struct Slot<'a> {
+    id: &'a str,
+    name: &'a str,
+    from: NaiveDateTime,
+    to: NaiveDateTime,
+    allowance_seconds: i64,
+    /// Bedtime only: how long ahead it is announced.
+    lead_seconds: Option<i64>,
+}
+
+/// The commitments whose slot begins in `day`, bedtime among them.
+fn slots(set: Option<&LimitSet>, day: NaiveDate) -> Vec<Slot<'_>> {
+    let Some(set) = set else { return Vec::new() };
+    let turn = turn(Some(set));
     let weekday = weekday(day);
     let kind = &set.week[weekday];
+    // A start before the turn-over hour is after midnight, in the
+    // day's night. An end at or before the start is a day later.
+    let span = |from: NaiveTime, to: NaiveTime| {
+        let start = if from < turn { next(day) } else { day };
+        let end = if to <= from { next(start) } else { start };
+        (start.and_time(from), end.and_time(to))
+    };
     let mut out = Vec::new();
     for c in &set.commitments {
         let falls_today = match &c.days {
@@ -225,40 +256,32 @@ fn occurrences(
             Days::Weekdays(days) => days.iter().any(|d| usize::from(*d) == weekday),
         };
         if falls_today {
-            let slot = Slot::on(day, turn, c.from, c.to);
-            out.push(slot.occurrence(&c.id, &c.name, c.allowance_minutes, played, now));
+            let (from, to) = span(c.from, c.to);
+            out.push(Slot {
+                id: &c.id,
+                name: &c.name,
+                from,
+                to,
+                allowance_seconds: i64::from(c.allowance_minutes) * 60,
+                lead_seconds: None,
+            });
         }
     }
     if let Some(bedtime) = set.kinds.get(kind).and_then(|k| k.bedtime.as_ref()) {
-        let slot = Slot::on(day, turn, bedtime.at, bedtime.until);
-        out.push(slot.occurrence("bedtime", "Bedtime", 0, played, now));
+        let (from, to) = span(bedtime.at, bedtime.until);
+        out.push(Slot {
+            id: "bedtime",
+            name: "Bedtime",
+            from,
+            to,
+            allowance_seconds: 0,
+            lead_seconds: Some(i64::from(bedtime.lead_minutes) * 60),
+        });
     }
-    out.sort_by_key(|o| o.from);
     out
 }
 
-struct Slot {
-    from: NaiveDateTime,
-    to: NaiveDateTime,
-}
-
-impl Slot {
-    /// The slot that begins in `day`. A start before the turn-over
-    /// hour is after midnight, in that day's night. An end at or
-    /// before the start is a calendar day later.
-    fn on(day: NaiveDate, turn: NaiveTime, from: NaiveTime, to: NaiveTime) -> Slot {
-        let start_date = if from < turn { next(day) } else { day };
-        let end_date = if to <= from {
-            next(start_date)
-        } else {
-            start_date
-        };
-        Slot {
-            from: start_date.and_time(from),
-            to: end_date.and_time(to),
-        }
-    }
-
+impl Slot<'_> {
     /// The pieces of play that fall inside the slot, earliest first.
     fn pieces(&self, played: &[Played]) -> Vec<(NaiveDateTime, NaiveDateTime)> {
         let mut pieces: Vec<_> = played
@@ -270,19 +293,11 @@ impl Slot {
         pieces
     }
 
-    fn occurrence(
-        &self,
-        id: &str,
-        name: &str,
-        allowance_minutes: u32,
-        played: &[Played],
-        now: NaiveDateTime,
-    ) -> Occurrence {
-        let allowance_seconds = i64::from(allowance_minutes) * 60;
+    fn occurrence(&self, played: &[Played], now: NaiveDateTime) -> Occurrence {
         let mut played_seconds = 0;
         let mut broken_at = None;
         for (from, to) in self.pieces(played) {
-            let left = allowance_seconds - played_seconds;
+            let left = self.allowance_seconds - played_seconds;
             let length = (to - from).num_seconds();
             if broken_at.is_none() && length > left {
                 broken_at = Some(from + TimeDelta::seconds(left.max(0)));
@@ -290,11 +305,11 @@ impl Slot {
             played_seconds += length;
         }
         Occurrence {
-            id: id.to_string(),
-            name: name.to_string(),
+            id: self.id.to_string(),
+            name: self.name.to_string(),
             from: self.from,
             to: self.to,
-            allowance_seconds,
+            allowance_seconds: self.allowance_seconds,
             played_seconds,
             state: if broken_at.is_some() {
                 CommitmentState::Broken

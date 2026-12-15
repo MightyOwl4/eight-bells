@@ -1,0 +1,156 @@
+{
+  "about": "An evening slot, 18 to 22, with one hour allowed. In the universe since 19:05, so the hour ran out at 20:05: the commitment's bell is due at 20:10, and comes back every ten minutes. Nothing is left of the slot. The daily cap is still far.",
+  "expected": {
+    "bells": {
+      "due": [
+        {
+          "at": "2026-12-14T20:05:00",
+          "id": "evening",
+          "kind": "commitment",
+          "name": "Evening",
+          "splash": false
+        }
+      ],
+      "next": "2026-12-14T20:15:00"
+    },
+    "days": [
+      {
+        "cap": "within",
+        "cap_minutes": 120,
+        "colour": "broken",
+        "commitments": [
+          {
+            "allowance_seconds": 0,
+            "broken_at": null,
+            "from": "2026-12-14T07:00:00",
+            "id": "run",
+            "name": "Better go run",
+            "played_seconds": 0,
+            "state": "kept",
+            "to": "2026-12-14T09:00:00"
+          },
+          {
+            "allowance_seconds": 3600,
+            "broken_at": "2026-12-14T20:05:00",
+            "from": "2026-12-14T18:00:00",
+            "id": "evening",
+            "name": "Evening",
+            "played_seconds": 3900,
+            "state": "broken",
+            "to": "2026-12-14T22:00:00"
+          },
+          {
+            "allowance_seconds": 0,
+            "broken_at": null,
+            "from": "2026-12-14T23:30:00",
+            "id": "bedtime",
+            "name": "Bedtime",
+            "played_seconds": 0,
+            "state": "pending",
+            "to": "2026-12-15T07:00:00"
+          }
+        ],
+        "day": "2026-12-14",
+        "from": "2026-12-14T07:00:00",
+        "kind": "work day",
+        "limits_changed": false,
+        "played_seconds": 3900
+      }
+    ],
+    "left": {
+      "commitment": {
+        "id": "evening",
+        "name": "Evening",
+        "seconds": 0,
+        "until": "2026-12-14T22:00:00"
+      },
+      "next_commitment": {
+        "from": "2026-12-14T23:30:00",
+        "id": "bedtime",
+        "name": "Bedtime"
+      },
+      "today_seconds": 3300,
+      "week_seconds": 32100
+    },
+    "weeks": [
+      {
+        "cap": "within",
+        "cap_minutes": 600,
+        "played_seconds": 3900,
+        "week": "2026-12-14"
+      }
+    ]
+  },
+  "input": {
+    "limits": [
+      {
+        "commitments": [
+          {
+            "days": {
+              "weekdays": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "from": "07:00",
+            "id": "run",
+            "name": "Better go run",
+            "to": "09:00"
+          },
+          {
+            "allowance_minutes": 60,
+            "days": {
+              "kind": "work day"
+            },
+            "from": "18:00",
+            "id": "evening",
+            "name": "Evening",
+            "to": "22:00"
+          }
+        ],
+        "kinds": {
+          "free day": {
+            "daily_cap_minutes": 240
+          },
+          "work day": {
+            "bedtime": {
+              "at": "23:30",
+              "until": "07:00"
+            },
+            "daily_cap_minutes": 120
+          }
+        },
+        "made_on": "2026-12-01",
+        "week": [
+          "work day",
+          "work day",
+          "work day",
+          "work day",
+          "work day",
+          "free day",
+          "free day"
+        ],
+        "weekly_cap_minutes": 600
+      }
+    ],
+    "now": "2026-12-14T20:10:00+02:00",
+    "presence": {
+      "since": "2026-12-14T19:00:00+02:00",
+      "state": "universe"
+    },
+    "range": {
+      "from": "2026-12-14",
+      "to": "2026-12-14"
+    },
+    "since": "2026-12-14T20:00:00+02:00",
+    "spans": [
+      {
+        "from": "2026-12-14T19:05:00+02:00",
+        "run_started": "2026-12-14T19:00:00+02:00"
+      }
+    ]
+  }
+}

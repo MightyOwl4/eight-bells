@@ -1,6 +1,10 @@
 {
   "about": "A cap of one hour, raised to three on the 15th. The same 100 minutes are stretched on the 14th and within on the 15th, which is marked as a day the limits changed. The 30th of November, before any limits were saved, is judged by the first set.",
   "expected": {
+    "bells": {
+      "due": [],
+      "next": null
+    },
     "days": [
       {
         "cap": "stretched",
@@ -179,6 +183,12 @@
         "played_seconds": 6000
       }
     ],
+    "left": {
+      "commitment": null,
+      "next_commitment": null,
+      "today_seconds": 10800,
+      "week_seconds": null
+    },
     "weeks": [
       {
         "cap": "within",

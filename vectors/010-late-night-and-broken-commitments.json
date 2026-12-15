@@ -1,6 +1,10 @@
 {
   "about": "One run started Monday evening and played past midnight. All of it counts against Monday: the cap is stretched, the evening slot's one hour is overrun and bedtime is played through, so Monday is broken. Tuesday is untouched.",
   "expected": {
+    "bells": {
+      "due": [],
+      "next": null
+    },
     "days": [
       {
         "cap": "stretched",
@@ -87,6 +91,16 @@
         "played_seconds": 0
       }
     ],
+    "left": {
+      "commitment": null,
+      "next_commitment": {
+        "from": "2026-12-15T18:00:00",
+        "id": "evening",
+        "name": "Evening"
+      },
+      "today_seconds": 7200,
+      "week_seconds": 23400
+    },
     "weeks": [
       {
         "cap": "within",

@@ -1,0 +1,86 @@
+{
+  "about": "The same day at 16:10, and the caller last asked at 14:30 — the machine slept, say. Four bells fell in between (ahead, reached, and past the cap at 15:30 and 16:00): only the latest is due. The next comes at 16:30.",
+  "expected": {
+    "bells": {
+      "due": [
+        {
+          "at": "2026-12-14T16:00:00",
+          "id": null,
+          "kind": "cap_over",
+          "name": null,
+          "splash": false
+        }
+      ],
+      "next": "2026-12-14T16:30:00"
+    },
+    "days": [
+      {
+        "cap": "stretched",
+        "cap_minutes": 120,
+        "colour": "stretched",
+        "commitments": [],
+        "day": "2026-12-14",
+        "from": "2026-12-14T06:00:00",
+        "kind": "day",
+        "limits_changed": false,
+        "played_seconds": 11400
+      }
+    ],
+    "left": {
+      "commitment": null,
+      "next_commitment": null,
+      "today_seconds": -4200,
+      "week_seconds": null
+    },
+    "weeks": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "played_seconds": 11400,
+        "week": "2026-12-14"
+      }
+    ]
+  },
+  "input": {
+    "limits": [
+      {
+        "kinds": {
+          "day": {
+            "daily_cap_minutes": 120
+          }
+        },
+        "made_on": "2026-12-01",
+        "week": [
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day",
+          "day"
+        ]
+      }
+    ],
+    "now": "2026-12-14T16:10:00+02:00",
+    "presence": {
+      "since": "2026-12-14T13:55:00+02:00",
+      "state": "universe"
+    },
+    "range": {
+      "from": "2026-12-14",
+      "to": "2026-12-14"
+    },
+    "since": "2026-12-14T14:30:00+02:00",
+    "spans": [
+      {
+        "from": "2026-12-14T10:00:00+02:00",
+        "run_started": "2026-12-14T10:00:00+02:00",
+        "to": "2026-12-14T11:00:00+02:00"
+      },
+      {
+        "from": "2026-12-14T14:00:00+02:00",
+        "run_started": "2026-12-14T13:55:00+02:00"
+      }
+    ]
+  }
+}

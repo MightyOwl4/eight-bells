@@ -1,6 +1,10 @@
 {
   "about": "A night owl: on work days bed is at 01:30 until 07:00, so the day turns over at 07:00. A run started at 00:05 on Monday's date is still Sunday, a free day with no bedtime. A run started at 00:30 on Tuesday's date is Monday's, and playing on past 01:30 breaks Monday's bedtime.",
   "expected": {
+    "bells": {
+      "due": [],
+      "next": null
+    },
     "days": [
       {
         "cap": "within",
@@ -36,6 +40,16 @@
         "played_seconds": 6900
       }
     ],
+    "left": {
+      "commitment": null,
+      "next_commitment": {
+        "from": "2026-12-16T01:30:00",
+        "id": "bedtime",
+        "name": "Bedtime"
+      },
+      "today_seconds": 7200,
+      "week_seconds": null
+    },
     "weeks": [
       {
         "cap": "within",

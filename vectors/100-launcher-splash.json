@@ -1,0 +1,151 @@
+{
+  "about": "The morning run, 07 to 09, allows no play. The launcher is opened at 07:30: a splash is due, shown and not sounded. With only the launcher open there is no next bell.",
+  "expected": {
+    "bells": {
+      "due": [
+        {
+          "at": "2026-12-14T07:30:00",
+          "id": "run",
+          "kind": "commitment",
+          "name": "Better go run",
+          "splash": true
+        }
+      ],
+      "next": null
+    },
+    "days": [
+      {
+        "cap": "within",
+        "cap_minutes": 120,
+        "colour": "ok",
+        "commitments": [
+          {
+            "allowance_seconds": 0,
+            "broken_at": null,
+            "from": "2026-12-14T07:00:00",
+            "id": "run",
+            "name": "Better go run",
+            "played_seconds": 0,
+            "state": "pending",
+            "to": "2026-12-14T09:00:00"
+          },
+          {
+            "allowance_seconds": 3600,
+            "broken_at": null,
+            "from": "2026-12-14T18:00:00",
+            "id": "evening",
+            "name": "Evening",
+            "played_seconds": 0,
+            "state": "pending",
+            "to": "2026-12-14T22:00:00"
+          },
+          {
+            "allowance_seconds": 0,
+            "broken_at": null,
+            "from": "2026-12-14T23:30:00",
+            "id": "bedtime",
+            "name": "Bedtime",
+            "played_seconds": 0,
+            "state": "pending",
+            "to": "2026-12-15T07:00:00"
+          }
+        ],
+        "day": "2026-12-14",
+        "from": "2026-12-14T07:00:00",
+        "kind": "work day",
+        "limits_changed": false,
+        "played_seconds": 0
+      }
+    ],
+    "left": {
+      "commitment": {
+        "id": "run",
+        "name": "Better go run",
+        "seconds": 0,
+        "until": "2026-12-14T09:00:00"
+      },
+      "next_commitment": {
+        "from": "2026-12-14T18:00:00",
+        "id": "evening",
+        "name": "Evening"
+      },
+      "today_seconds": 7200,
+      "week_seconds": 36000
+    },
+    "weeks": [
+      {
+        "cap": "within",
+        "cap_minutes": 600,
+        "played_seconds": 0,
+        "week": "2026-12-14"
+      }
+    ]
+  },
+  "input": {
+    "limits": [
+      {
+        "commitments": [
+          {
+            "days": {
+              "weekdays": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "from": "07:00",
+            "id": "run",
+            "name": "Better go run",
+            "to": "09:00"
+          },
+          {
+            "allowance_minutes": 60,
+            "days": {
+              "kind": "work day"
+            },
+            "from": "18:00",
+            "id": "evening",
+            "name": "Evening",
+            "to": "22:00"
+          }
+        ],
+        "kinds": {
+          "free day": {
+            "daily_cap_minutes": 240
+          },
+          "work day": {
+            "bedtime": {
+              "at": "23:30",
+              "until": "07:00"
+            },
+            "daily_cap_minutes": 120
+          }
+        },
+        "made_on": "2026-12-01",
+        "week": [
+          "work day",
+          "work day",
+          "work day",
+          "work day",
+          "work day",
+          "free day",
+          "free day"
+        ],
+        "weekly_cap_minutes": 600
+      }
+    ],
+    "now": "2026-12-14T07:30:00+02:00",
+    "presence": {
+      "since": "2026-12-14T07:30:00+02:00",
+      "state": "launcher"
+    },
+    "range": {
+      "from": "2026-12-14",
+      "to": "2026-12-14"
+    },
+    "since": "2026-12-14T07:29:00+02:00",
+    "spans": []
+  }
+}

@@ -23,6 +23,40 @@ pub struct Input {
     pub limits: Vec<LimitSet>,
     /// The days to report on, both ends included.
     pub range: DayRange,
+    /// What is running now. Not given: nothing is.
+    #[serde(default)]
+    pub presence: Presence,
+    /// When the caller last asked. Bells that fell after it, up to
+    /// now, are due; earlier ones have been rung. Not given: no bell
+    /// is due, only the next one is told.
+    #[serde(default)]
+    pub since: Option<Local>,
+    /// Silence: no bell is due before this.
+    #[serde(default)]
+    pub silenced_until: Option<Local>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Presence {
+    #[serde(default)]
+    pub state: PresenceState,
+    /// When what is running was started: the launcher for
+    /// `launcher`, the game for `game` and `universe` (not when the
+    /// universe was entered). Not given: now.
+    #[serde(default)]
+    pub since: Option<Local>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PresenceState {
+    #[default]
+    Away,
+    Launcher,
+    /// The game runs, the player is not in the universe.
+    Game,
+    Universe,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -126,6 +160,71 @@ fn default_lead() -> u32 {
 pub struct Output {
     pub days: Vec<DayVerdict>,
     pub weeks: Vec<WeekVerdict>,
+    pub left: Left,
+    pub bells: Bells,
+}
+
+/// What is left, now. Seconds go below zero once a cap is passed.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Left {
+    /// None: today has no cap.
+    pub today_seconds: Option<i64>,
+    pub week_seconds: Option<i64>,
+    /// The commitment running now with the least left.
+    pub commitment: Option<LeftCommitment>,
+    pub next_commitment: Option<NextCommitment>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct LeftCommitment {
+    pub id: String,
+    pub name: String,
+    /// Of the allowance; never below zero.
+    pub seconds: i64,
+    pub until: NaiveDateTime,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct NextCommitment {
+    pub id: String,
+    pub name: String,
+    pub from: NaiveDateTime,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Bells {
+    /// To ring now, earliest first. Of a bell that repeats, only the
+    /// latest.
+    pub due: Vec<Bell>,
+    /// When to ask again if nothing changes before: the next bell
+    /// should the player stay as they are. Ask at once when a span
+    /// opens or closes or what is running changes.
+    pub next: Option<NaiveDateTime>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Bell {
+    pub kind: BellKind,
+    pub at: NaiveDateTime,
+    /// The commitment, for the bells of one.
+    pub id: Option<String>,
+    pub name: Option<String>,
+    /// Shown, not sounded: the launcher was opened with nothing left.
+    pub splash: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BellKind {
+    CapAhead,
+    CapReached,
+    CapOver,
+    WeekAhead,
+    WeekReached,
+    WeekOver,
+    Commitment,
+    BedtimeAhead,
+    Bedtime,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

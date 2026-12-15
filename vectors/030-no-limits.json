@@ -1,6 +1,10 @@
 {
   "about": "Nothing was ever set, and the player is in the universe now: every day is ok, and the open span counts up to now.",
   "expected": {
+    "bells": {
+      "due": [],
+      "next": null
+    },
     "days": [
       {
         "cap": "within",
@@ -14,6 +18,12 @@
         "played_seconds": 3000
       }
     ],
+    "left": {
+      "commitment": null,
+      "next_commitment": null,
+      "today_seconds": null,
+      "week_seconds": null
+    },
     "weeks": [
       {
         "cap": "within",

@@ -1,0 +1,19 @@
+name: ci
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            # the same image and the same commands as on a developer's machine
+            - run: docker compose build dev
+            - run: make lint
+            - run: make test

@@ -18,9 +18,9 @@ starts when the ones above it that it needs are done.
 - [x] T05 Daily and weekly caps: played, cap, `within | stretched`.
 - [x] T06 Commitments and bedtime looking back: occurrences, played
       inside, `kept | broken`; the day's colour; `limits_changed`.
-- [ ] T07 `left`: of today, of the week, of the commitment now
+- [x] T07 `left`: of today, of the week, of the commitment now
       running, until the next commitment.
-- [ ] T08 `due`: the bells due now and the time of the next one;
+- [x] T08 `due`: the bells due now and the time of the next one;
       `launcher | game | universe`; `silenced_until`.
 - [ ] T09 Vectors for every rule in the spec, one file per rule;
       input validation and its errors.

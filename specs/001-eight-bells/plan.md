@@ -62,14 +62,21 @@ Output:
 - `weeks`: per week — minutes, cap, state.
 - `left`: minutes left today, this week, in the commitment now
   running, and until the next commitment.
-- `due`: the bells due at `now` and the time of the next one, so the
-  caller sleeps until then and asks again.
+- `bells`: those due now and the time of the next one, so the
+  caller sleeps until then and asks again. A bell is a moment that
+  can be worked out again from the same facts, so nothing is kept:
+  the caller passes `since`, when it last asked, and what fell after
+  it is due. Of a bell that repeats only the latest is given. The
+  caller also passes `presence` — `away | launcher | game |
+  universe` and when that was started — and asks at once when it
+  changes or a span opens or closes.
 
 Bell cadence lives in the engine as constants for the first release:
 a cap rings 15 minutes ahead, when reached, then every 30 minutes; a
 commitment rings when broken, then every 10; bedtime rings at its
 lead, at its time, then every 10. Silence (15 or 30 minutes) is
-passed in as `silenced_until` and only empties `due`.
+passed in as `silenced_until`: nothing is due before it, and it is
+when to ask next.
 
 The engine holds no state between calls. A day's verdict uses the
 limit set in force on that day (the last one made on or before it;

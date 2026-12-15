@@ -1,6 +1,10 @@
 {
   "about": "No bedtime, and the day set to turn over at 04:00: a run started at 03:00 is the day before's, a run started at 05:00 is that day's. With nothing set at all the hour would be 06:00.",
   "expected": {
+    "bells": {
+      "due": [],
+      "next": null
+    },
     "days": [
       {
         "cap": "within",
@@ -25,6 +29,12 @@
         "played_seconds": 2700
       }
     ],
+    "left": {
+      "commitment": null,
+      "next_commitment": null,
+      "today_seconds": null,
+      "week_seconds": null
+    },
     "weeks": [
       {
         "cap": "within",
