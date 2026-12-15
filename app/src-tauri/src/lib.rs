@@ -14,7 +14,7 @@ use std::{
 };
 
 use chrono::{DateTime, Local, TimeDelta};
-use eight_bells_engine::Output;
+use eight_bells_engine::{BellKind, Output};
 use serde::Serialize;
 use tauri::{
     AppHandle, Emitter, Manager, State, WindowEvent,
@@ -38,6 +38,8 @@ const LOOK_EVERY: Duration = Duration::from_secs(2);
 struct Shared {
     report: Option<Report>,
     silenced_until: Option<DateTime<Local>>,
+    /// Asked for from the tray: ring one bell, to hear and see it.
+    try_a_bell: bool,
 }
 
 #[derive(Clone, Default)]
@@ -96,6 +98,23 @@ fn keep_watch(app: AppHandle, board: Board) {
     loop {
         let now = Local::now();
         settings.refresh();
+        if std::mem::take(&mut board.open().try_a_bell) {
+            bellman.ring(Stroke {
+                kind: BellKind::Commitment,
+                own: settings
+                    .settings
+                    .sounds
+                    .get(sound_name(BellKind::Commitment))
+                    .cloned(),
+                volume: settings.settings.volume,
+            });
+            let _ = app
+                .notification()
+                .builder()
+                .title("A bell, to try it")
+                .body("This is how Eight Bells sounds and where it shows.")
+                .show();
+        }
         let silenced_until = board.open().silenced_until.filter(|until| *until > now);
         match watch.look(now, silenced_until) {
             Ok(look) => {
@@ -161,12 +180,22 @@ pub fn run() {
                 MenuItem::with_id(app, "silence-15", "Silence for 15 min", true, None::<&str>)?;
             let silence_30 =
                 MenuItem::with_id(app, "silence-30", "Silence for 30 min", true, None::<&str>)?;
+            let try_it =
+                MenuItem::with_id(app, "try", "Ring a bell, to try it", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let line = PredefinedMenuItem::separator(app)?;
             let line_2 = PredefinedMenuItem::separator(app)?;
             let menu = Menu::with_items(
                 app,
-                &[&open, &line, &silence_15, &silence_30, &line_2, &quit],
+                &[
+                    &open,
+                    &line,
+                    &silence_15,
+                    &silence_30,
+                    &try_it,
+                    &line_2,
+                    &quit,
+                ],
             )?;
             let mut tray = TrayIconBuilder::with_id("main")
                 .tooltip("Eight Bells")
@@ -176,6 +205,7 @@ pub fn run() {
                     "open" => show_main(app),
                     "silence-15" => silence(app, 15),
                     "silence-30" => silence(app, 30),
+                    "try" => app.state::<Board>().open().try_a_bell = true,
                     "quit" => app.exit(0),
                     _ => {}
                 })

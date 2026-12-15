@@ -10,9 +10,9 @@ pub const CHANNELS: [&str; 5] = ["LIVE", "PTU", "EPTU", "HOTFIX", "TECH-PREVIEW"
 
 /// Where a library usually is, under a drive's root.
 const USUAL: [&str; 4] = [
-    "Roberts Space Industries/StarCitizen",
-    "Program Files/Roberts Space Industries/StarCitizen",
-    "Games/StarCitizen",
+    r"Roberts Space Industries\StarCitizen",
+    r"Program Files\Roberts Space Industries\StarCitizen",
+    r"Games\StarCitizen",
     "StarCitizen",
 ];
 
@@ -59,9 +59,16 @@ pub fn in_libraries(libraries: &[PathBuf]) -> Vec<Install> {
     found
 }
 
+/// The same folder, however it is spelt: Windows takes either slash
+/// and either case.
 fn same(a: &Path, b: &Path) -> bool {
-    a.to_string_lossy()
-        .eq_ignore_ascii_case(&b.to_string_lossy())
+    let spelt = |p: &Path| {
+        p.to_string_lossy()
+            .replace('/', "\\")
+            .trim_end_matches('\\')
+            .to_ascii_lowercase()
+    };
+    spelt(a) == spelt(b)
 }
 
 fn usual_libraries() -> Vec<PathBuf> {
@@ -121,6 +128,18 @@ pub fn libraries_named_in(launcher_log: &str) -> Vec<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_folder_spelt_two_ways_is_one() {
+        assert!(same(
+            Path::new(r"D:\Roberts Space Industries/StarCitizen\LIVE"),
+            Path::new(r"d:\Roberts Space Industries\StarCitizen\LIVE\"),
+        ));
+        assert!(!same(
+            Path::new(r"D:\StarCitizen\LIVE"),
+            Path::new(r"D:\StarCitizen\PTU")
+        ));
+    }
 
     #[test]
     fn libraries_from_a_launcher_log() {
