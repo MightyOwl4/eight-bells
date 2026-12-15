@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- A crow's nest: the lookout's post up the mast. Drawn for Eight Bells. -->
+  <rect width="512" height="512" rx="104" fill="#15202b"/>
+  <g fill="none" stroke="#d9a400" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 78V446" stroke-width="28"/>
+    <path d="M256 92L404 132L256 176Z" fill="#d9a400" stroke-width="14"/>
+    <path d="M118 250H394" stroke-width="34"/>
+    <path d="M160 362H352" stroke-width="30"/>
+    <path d="M150 254L176 358M204 254L216 358M308 254L296 358M362 254L336 358" stroke-width="20"/>
+  </g>
+</svg>

@@ -53,7 +53,8 @@ starts when the ones above it that it needs are done.
 - [x] T20 `limits.json`, read again when it changes; single instance.
 - [x] T20a `settings.json`; faults to `eight-bells.log`.
 - [ ] T20d Autostart; start hidden in the tray.
-- [ ] T20b The app's own icon (Tauri's stands in).
+- [x] T20b The app's own icon: a crow's nest, `app/icon.svg` (a first
+      drawing; `npm run tauri icon icon.svg` makes the set).
 - [ ] T20c Run beside the game: the bells, the notifications, the
       tray, what it costs in memory.
 
