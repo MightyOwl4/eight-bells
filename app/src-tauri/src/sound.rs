@@ -1,0 +1,83 @@
+//! The bells themselves. Played from here, not from the window: a
+//! sound needs no window, and the game is in front anyway.
+
+use std::{
+    fs::File,
+    io::{BufReader, Cursor},
+    path::PathBuf,
+    sync::mpsc,
+    thread,
+};
+
+use eight_bells_engine::BellKind;
+use rodio::{Decoder, DeviceSinkBuilder, Player};
+
+/// The sounds that come with the app, one per kind of bell.
+fn default_sound(kind: BellKind) -> &'static [u8] {
+    match kind {
+        BellKind::CapAhead | BellKind::WeekAhead => include_bytes!("../sounds/cap_ahead.wav"),
+        BellKind::CapReached | BellKind::CapOver | BellKind::WeekReached | BellKind::WeekOver => {
+            include_bytes!("../sounds/cap_reached.wav")
+        }
+        BellKind::Commitment => include_bytes!("../sounds/commitment.wav"),
+        BellKind::BedtimeAhead => include_bytes!("../sounds/bedtime_ahead.wav"),
+        BellKind::Bedtime => include_bytes!("../sounds/bedtime.wav"),
+    }
+}
+
+pub struct Stroke {
+    pub kind: BellKind,
+    /// A sound file of the player's own, in place of the default.
+    pub own: Option<PathBuf>,
+    /// 0.0 to 1.0
+    pub volume: f32,
+}
+
+/// Rings one bell after another on a thread of its own.
+pub struct Bellman {
+    strokes: mpsc::Sender<Stroke>,
+}
+
+impl Bellman {
+    pub fn start() -> Bellman {
+        let (strokes, waiting) = mpsc::channel::<Stroke>();
+        thread::Builder::new()
+            .name("eight-bells-bellman".into())
+            .spawn(move || {
+                for stroke in waiting {
+                    if let Err(why) = ring(&stroke) {
+                        eprintln!("bell not rung: {why}");
+                    }
+                }
+            })
+            .expect("a thread for the bells");
+        Bellman { strokes }
+    }
+
+    pub fn ring(&self, stroke: Stroke) {
+        let _ = self.strokes.send(stroke);
+    }
+}
+
+/// Opens the sound device for this one bell — whichever is the
+/// default now, a headset plugged in since included — and waits
+/// until the bell has rung out.
+fn ring(stroke: &Stroke) -> Result<(), String> {
+    let device = DeviceSinkBuilder::open_default_sink().map_err(|e| e.to_string())?;
+    let player = Player::connect_new(device.mixer());
+    player.set_volume(stroke.volume.clamp(0.0, 1.0));
+    let own = stroke
+        .own
+        .as_ref()
+        .and_then(|path| File::open(path).ok())
+        .and_then(|file| Decoder::new(BufReader::new(file)).ok());
+    match own {
+        Some(sound) => player.append(sound),
+        // a file that is gone or cannot be read: the default rings
+        None => player.append(
+            Decoder::new(Cursor::new(default_sound(stroke.kind))).map_err(|e| e.to_string())?,
+        ),
+    }
+    player.sleep_until_end();
+    Ok(())
+}

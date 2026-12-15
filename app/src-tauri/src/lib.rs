@@ -1,17 +1,138 @@
-//! The standalone app: a tray icon, a window, and (soon) the worker
-//! that reads the game's logs and rings the bells.
+//! The standalone app: a tray icon, a window, and the watch that
+//! reads the game's logs and rings the bells.
 
+mod presence;
+mod sound;
+mod watch;
+mod words;
+
+use std::{
+    sync::{Arc, Mutex, MutexGuard},
+    thread,
+    time::Duration,
+};
+
+use chrono::{DateTime, Local, TimeDelta};
+use eight_bells_engine::Output;
+use serde::Serialize;
 use tauri::{
-    AppHandle, Manager, WindowEvent,
-    menu::{Menu, MenuItem},
+    AppHandle, Emitter, Manager, State, WindowEvent,
+    menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
+use tauri_plugin_notification::NotificationExt;
+
+use crate::{
+    presence::Running,
+    sound::{Bellman, Stroke},
+    watch::Watch,
+};
+
+/// How often the watch looks.
+const LOOK_EVERY: Duration = Duration::from_secs(2);
+
+/// What the watch and the window share.
+#[derive(Default)]
+struct Shared {
+    report: Option<Report>,
+    silenced_until: Option<DateTime<Local>>,
+}
+
+#[derive(Clone, Default)]
+struct Board(Arc<Mutex<Shared>>);
+
+impl Board {
+    fn open(&self) -> MutexGuard<'_, Shared> {
+        self.0
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+}
+
+/// What the window shows: the engine's answer and where it came from.
+#[derive(Clone, Serialize)]
+struct Report {
+    output: Output,
+    /// `nothing | launcher | game`
+    running: &'static str,
+    /// The channel folders whose logs are read.
+    installs: Vec<String>,
+    limits_file: String,
+    limits_error: Option<String>,
+    silenced_until: Option<DateTime<Local>>,
+}
+
+#[tauri::command]
+fn report(board: State<Board>) -> Option<Report> {
+    board.open().report.clone()
+}
 
 fn show_main(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
+    }
+}
+
+fn silence(app: &AppHandle, minutes: i64) {
+    app.state::<Board>().open().silenced_until = Some(Local::now() + TimeDelta::minutes(minutes));
+}
+
+fn keep_watch(app: AppHandle, board: Board) {
+    let limits_file = app
+        .path()
+        .app_data_dir()
+        .map(|dir| dir.join("limits.json"))
+        .unwrap_or_else(|_| "limits.json".into());
+    let mut watch = Watch::begin(limits_file.clone());
+    let bellman = Bellman::start();
+    loop {
+        let now = Local::now();
+        let silenced_until = board.open().silenced_until.filter(|until| *until > now);
+        match watch.look(now, silenced_until) {
+            Ok(look) => {
+                for bell in &look.output.bells.due {
+                    if !bell.splash {
+                        bellman.ring(Stroke {
+                            kind: bell.kind,
+                            own: None,
+                            volume: 0.8,
+                        });
+                    }
+                    let words = words::words(bell, &look.output.left);
+                    let _ = app
+                        .notification()
+                        .builder()
+                        .title(words.title)
+                        .body(words.body)
+                        .show();
+                }
+                if let Some(tray) = app.tray_by_id("main") {
+                    let _ = tray.set_tooltip(Some(words::tooltip(&look.output.left)));
+                }
+                let report = Report {
+                    output: look.output,
+                    running: match look.running {
+                        Running::Nothing => "nothing",
+                        Running::Launcher { .. } => "launcher",
+                        Running::Game { .. } => "game",
+                    },
+                    installs: watch
+                        .installs
+                        .iter()
+                        .map(|i| i.folder.display().to_string())
+                        .collect(),
+                    limits_file: limits_file.display().to_string(),
+                    limits_error: watch.limits_error.clone(),
+                    silenced_until,
+                };
+                let _ = app.emit("report", &report);
+                board.open().report = Some(report);
+            }
+            Err(why) => eprintln!("the watch could not judge: {why}"),
+        }
+        thread::sleep(LOOK_EVERY);
     }
 }
 
@@ -22,16 +143,30 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_main(app)
         }))
+        .plugin(tauri_plugin_notification::init())
+        .manage(Board::default())
+        .invoke_handler(tauri::generate_handler![report])
         .setup(|app| {
             let open = MenuItem::with_id(app, "open", "Open Eight Bells", true, None::<&str>)?;
+            let silence_15 =
+                MenuItem::with_id(app, "silence-15", "Silence for 15 min", true, None::<&str>)?;
+            let silence_30 =
+                MenuItem::with_id(app, "silence-30", "Silence for 30 min", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&open, &quit])?;
+            let line = PredefinedMenuItem::separator(app)?;
+            let line_2 = PredefinedMenuItem::separator(app)?;
+            let menu = Menu::with_items(
+                app,
+                &[&open, &line, &silence_15, &silence_30, &line_2, &quit],
+            )?;
             let mut tray = TrayIconBuilder::with_id("main")
                 .tooltip("Eight Bells")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "open" => show_main(app),
+                    "silence-15" => silence(app, 15),
+                    "silence-30" => silence(app, 30),
                     "quit" => app.exit(0),
                     _ => {}
                 })
@@ -49,6 +184,12 @@ pub fn run() {
                 tray = tray.icon(icon.clone());
             }
             tray.build(app)?;
+
+            let handle = app.handle().clone();
+            let board = app.state::<Board>().inner().clone();
+            thread::Builder::new()
+                .name("eight-bells-watch".into())
+                .spawn(move || keep_watch(handle, board))?;
             Ok(())
         })
         // closing the window keeps the app in the tray

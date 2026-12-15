@@ -18,6 +18,9 @@ eight-bells-engine = { path = "../../engine" }
 eight-bells-sclog = { path = "../../sources/sclog" }
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2"
+rodio = { version = "0.23", default-features = false, features = ["playback", "wav", "vorbis", "mp3", "flac"] }
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

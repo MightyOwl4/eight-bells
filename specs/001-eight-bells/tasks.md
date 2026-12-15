@@ -34,20 +34,25 @@ starts when the ones above it that it needs are done.
 - [x] T13 Follow the live log.
 - [ ] T13a The span cache for finished logs (a year of logs reads in
       seconds without it; it comes with the app's worker).
-- [ ] T13b Runs in UTC → the engine's spans in local time.
-- [ ] T14 Launcher / game running, from the process list.
+- [x] T13b Runs in UTC → the engine's spans in local time.
+- [x] T14 Launcher / game running, from the process list.
 
 ## 3. App, ringing
 
-- [ ] T15 Scaffold Tauri + React in `app/`; Node added to the dev
+- [x] T15 Scaffold Tauri + React in `app/`; Node added to the dev
       image; CI builds the installer on a Windows runner.
-- [ ] T16 Worker: source + engine + scheduler.
-- [ ] T17 Tray: tooltip, Open, Silence 15 / 30, Quit; close hides.
-- [ ] T18 Sounds (rodio), a default per bell kind, the player's own
-      file; volume.
-- [ ] T19 Notifications; the launcher splash.
-- [ ] T20 `limits.json` and `settings.json`; single instance;
-      autostart.
+- [x] T16 Worker: source + engine + scheduler.
+- [x] T17 Tray: tooltip, Open, Silence 15 / 30, Quit; close hides.
+- [x] T18 Sounds (rodio), a default per bell kind — synthesised
+      ship's bells, `tools/make_bells.py`.
+- [ ] T18a The player's own sound file per bell kind; volume.
+- [x] T19 Notifications.
+- [ ] T19a The launcher splash as a window (a notification for now).
+- [x] T20 `limits.json`, read again when it changes; single instance.
+- [ ] T20a `settings.json`; autostart; start hidden in the tray.
+- [ ] T20b The app's own icon (Tauri's stands in).
+- [ ] T20c Run beside the game: the bells, the notifications, the
+      tray, what it costs in memory.
 
 ## 4. Screens
 
