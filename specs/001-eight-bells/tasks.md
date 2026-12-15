@@ -1,0 +1,68 @@
+# 001 — Eight Bells: tasks
+
+Spec and plan accepted by the owner 2026-12-15. In order; a task
+starts when the ones above it that it needs are done.
+
+## 0. Ground
+
+- [x] T01 Dev image and compose service (Rust, clippy, rustfmt);
+      `make test`, `make lint`, `make fmt`.
+- [x] T02 Cargo workspace, `engine` crate, the vectors runner.
+
+## 1. Engine
+
+- [x] T03 Input and output types; times as local date-times with
+      offset; "HH:MM" times of day.
+- [x] T04 The player's day, the limit set in force on a day, day
+      kinds.
+- [x] T05 Daily and weekly caps: played, cap, `within | stretched`.
+- [x] T06 Commitments and bedtime looking back: occurrences, played
+      inside, `kept | broken`; the day's colour; `limits_changed`.
+- [ ] T07 `left`: of today, of the week, of the commitment now
+      running, until the next commitment.
+- [ ] T08 `due`: the bells due now and the time of the next one;
+      `launcher | game | universe`; `silenced_until`.
+- [ ] T09 Vectors for every rule in the spec, one file per rule;
+      input validation and its errors.
+- [ ] T10 Concepts pages of the site, written from the vectors.
+
+## 2. Star Citizen source
+
+- [ ] T11 Find the install (drives, the launcher's log, by hand).
+- [ ] T12 The four lines → runs and spans; a run without a quit
+      line; sanitised fixture lines.
+- [ ] T13 Follow the live log; the span cache.
+- [ ] T14 Launcher / game running, from the process list.
+
+## 3. App, ringing
+
+- [ ] T15 Scaffold Tauri + React in `app/`; Node added to the dev
+      image; CI builds the installer on a Windows runner.
+- [ ] T16 Worker: source + engine + scheduler.
+- [ ] T17 Tray: tooltip, Open, Silence 15 / 30, Quit; close hides.
+- [ ] T18 Sounds (rodio), a default per bell kind, the player's own
+      file; volume.
+- [ ] T19 Notifications; the launcher splash.
+- [ ] T20 `limits.json` and `settings.json`; single instance;
+      autostart.
+
+## 4. Screens
+
+- [ ] T21 Info, the chart: day bars coloured by verdict, cap marks,
+      the stack of commitment marks, change lines, weeks, what is
+      left today.
+- [ ] T22 The week grid component: bands for commitments and
+      bedtime, columns from the day's turn-over hour.
+- [ ] T22a Setup on the grid: day kinds, caps, commitments, bedtime;
+      saving appends a dated limit set.
+- [ ] T22b Info, the week view on the grid: spans at their times,
+      red after `broken_at`, the cap strip.
+- [ ] T23 Manual pages of the site.
+
+## 5. Out of the door
+
+- [ ] T24 Python binding (PyO3, abi3 wheel) and its vectors run.
+- [ ] T25 WebAssembly binding (npm package) and its vectors run.
+- [ ] T26 Release workflow on a tag: installer, wheel, npm package.
+- [ ] T27 Site: home, contributing, about; Pages switched on.
+- [ ] T28 The repository goes public.

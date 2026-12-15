@@ -1,0 +1,329 @@
+//! The judging: limits the player set, the time they spent in the
+//! universe and the time now go in; what is stretched and what is
+//! broken comes out.
+//!
+//! No file, no clock, no game, no state between calls. Every time is
+//! the local time of the player's machine; a clock change shifts one
+//! night's arithmetic by an hour and that is accepted.
+//!
+//! A day here is the player's day: it runs from the turn-over hour
+//! to the next one. A run of the game belongs to the day it was
+//! started in, and so does a commitment whose slot begins in it.
+
+pub mod model;
+
+use std::collections::BTreeMap;
+
+use chrono::{Datelike, NaiveDate, NaiveDateTime, NaiveTime, TimeDelta};
+
+pub use model::*;
+
+/// The most days one call reports on.
+pub const MAX_DAYS: i64 = 800;
+
+/// When a day turns over if nothing says otherwise.
+const DEFAULT_TURN: NaiveTime = match NaiveTime::from_hms_opt(6, 0, 0) {
+    Some(time) => time,
+    None => panic!("06:00 is a time"),
+};
+
+/// [`judge`] for callers that speak JSON.
+pub fn judge_json(input: &str) -> Result<String, String> {
+    let input: Input = serde_json::from_str(input).map_err(|e| e.to_string())?;
+    let output = judge(&input)?;
+    serde_json::to_string(&output).map_err(|e| e.to_string())
+}
+
+pub fn judge(input: &Input) -> Result<Output, String> {
+    validate(input)?;
+    let mut sets: Vec<&LimitSet> = input.limits.iter().collect();
+    sets.sort_by_key(|s| s.made_on);
+    let now = input.now.naive_local();
+    let played = played(input, &sets, now);
+
+    let mut by_day: BTreeMap<NaiveDate, i64> = BTreeMap::new();
+    for p in &played {
+        *by_day.entry(p.day).or_default() += (p.to - p.from).num_seconds();
+    }
+
+    let mut days = Vec::new();
+    let mut day = input.range.from;
+    while day <= input.range.to {
+        days.push(day_verdict(&sets, day, &by_day, &played, now));
+        day = next(day);
+    }
+
+    let mut weeks = Vec::new();
+    let mut monday = monday_of(input.range.from);
+    while monday <= input.range.to {
+        weeks.push(week_verdict(&sets, monday, day_of(&sets, now), &by_day));
+        monday += TimeDelta::days(7);
+    }
+
+    Ok(Output { days, weeks })
+}
+
+/// One stretch in the universe, in local time, on the day its run
+/// was started in.
+struct Played {
+    day: NaiveDate,
+    from: NaiveDateTime,
+    to: NaiveDateTime,
+}
+
+fn played(input: &Input, sets: &[&LimitSet], now: NaiveDateTime) -> Vec<Played> {
+    input
+        .spans
+        .iter()
+        .map(|s| Played {
+            day: day_of(sets, s.run_started.naive_local()),
+            from: s.from.naive_local(),
+            to: s.to.map_or(now, |t| t.naive_local()),
+        })
+        .filter(|p| p.to > p.from)
+        .collect()
+}
+
+fn validate(input: &Input) -> Result<(), String> {
+    let range = input.range;
+    if range.to < range.from {
+        return Err("range: `to` is before `from`".into());
+    }
+    if (range.to - range.from).num_days() >= MAX_DAYS {
+        return Err(format!("range: more than {MAX_DAYS} days"));
+    }
+    for set in &input.limits {
+        for c in &set.commitments {
+            if let Days::Weekdays(days) = &c.days {
+                if days.iter().any(|d| *d > 6) {
+                    return Err(format!(
+                        "commitment {:?}: weekdays run 0 (Monday) to 6",
+                        c.id
+                    ));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The limit set that judges `day`: the last one saved on or before
+/// it. Days before the first set are judged by the first.
+fn in_force<'a>(sets: &[&'a LimitSet], day: NaiveDate) -> Option<&'a LimitSet> {
+    sets.iter()
+        .rev()
+        .find(|s| s.made_on <= day)
+        .or(sets.first())
+        .copied()
+}
+
+/// The hour a day turns over under `set`.
+fn turn(set: Option<&LimitSet>) -> NaiveTime {
+    let Some(set) = set else { return DEFAULT_TURN };
+    set.day_turns_at
+        .or_else(|| {
+            set.kinds
+                .values()
+                .filter_map(|k| k.bedtime.as_ref())
+                .map(|b| b.until)
+                .min()
+        })
+        .unwrap_or(DEFAULT_TURN)
+}
+
+/// The day a moment is part of: its date, or the date before when
+/// the day has not turned over yet.
+fn day_of(sets: &[&LimitSet], at: NaiveDateTime) -> NaiveDate {
+    let date = at.date();
+    if at.time() < turn(in_force(sets, date)) {
+        date - TimeDelta::days(1)
+    } else {
+        date
+    }
+}
+
+fn weekday(day: NaiveDate) -> usize {
+    day.weekday().num_days_from_monday() as usize
+}
+
+fn monday_of(day: NaiveDate) -> NaiveDate {
+    day - TimeDelta::days(weekday(day) as i64)
+}
+
+fn next(day: NaiveDate) -> NaiveDate {
+    day + TimeDelta::days(1)
+}
+
+fn cap_state(played_seconds: i64, cap_minutes: Option<u32>) -> CapState {
+    match cap_minutes {
+        Some(cap) if played_seconds > i64::from(cap) * 60 => CapState::Stretched,
+        _ => CapState::Within,
+    }
+}
+
+fn day_verdict(
+    sets: &[&LimitSet],
+    day: NaiveDate,
+    by_day: &BTreeMap<NaiveDate, i64>,
+    played: &[Played],
+    now: NaiveDateTime,
+) -> DayVerdict {
+    let set = in_force(sets, day);
+    let turn = turn(set);
+    let kind = set.map(|s| s.week[weekday(day)].clone());
+    let cap_minutes = set
+        .zip(kind.as_ref())
+        .and_then(|(s, k)| s.kinds.get(k))
+        .and_then(|k| k.daily_cap_minutes);
+    let played_seconds = by_day.get(&day).copied().unwrap_or(0);
+    let cap = cap_state(played_seconds, cap_minutes);
+    let commitments = set.map_or_else(Vec::new, |s| occurrences(s, day, turn, played, now));
+
+    let broken = commitments
+        .iter()
+        .any(|o| o.state == CommitmentState::Broken);
+    let colour = if broken {
+        Colour::Broken
+    } else if cap == CapState::Stretched {
+        Colour::Stretched
+    } else {
+        Colour::Ok
+    };
+    let first = sets.first().map(|s| s.made_on);
+    let limits_changed = sets
+        .iter()
+        .any(|s| s.made_on == day && Some(s.made_on) != first);
+
+    DayVerdict {
+        day,
+        from: day.and_time(turn),
+        kind,
+        played_seconds,
+        cap_minutes,
+        cap,
+        commitments,
+        colour,
+        limits_changed,
+    }
+}
+
+/// The commitments whose slot begins in `day`, bedtime among them,
+/// earliest first.
+fn occurrences(
+    set: &LimitSet,
+    day: NaiveDate,
+    turn: NaiveTime,
+    played: &[Played],
+    now: NaiveDateTime,
+) -> Vec<Occurrence> {
+    let weekday = weekday(day);
+    let kind = &set.week[weekday];
+    let mut out = Vec::new();
+    for c in &set.commitments {
+        let falls_today = match &c.days {
+            Days::Kind(k) => k == kind,
+            Days::Weekdays(days) => days.iter().any(|d| usize::from(*d) == weekday),
+        };
+        if falls_today {
+            let slot = Slot::on(day, turn, c.from, c.to);
+            out.push(slot.occurrence(&c.id, &c.name, c.allowance_minutes, played, now));
+        }
+    }
+    if let Some(bedtime) = set.kinds.get(kind).and_then(|k| k.bedtime.as_ref()) {
+        let slot = Slot::on(day, turn, bedtime.at, bedtime.until);
+        out.push(slot.occurrence("bedtime", "Bedtime", 0, played, now));
+    }
+    out.sort_by_key(|o| o.from);
+    out
+}
+
+struct Slot {
+    from: NaiveDateTime,
+    to: NaiveDateTime,
+}
+
+impl Slot {
+    /// The slot that begins in `day`. A start before the turn-over
+    /// hour is after midnight, in that day's night. An end at or
+    /// before the start is a calendar day later.
+    fn on(day: NaiveDate, turn: NaiveTime, from: NaiveTime, to: NaiveTime) -> Slot {
+        let start_date = if from < turn { next(day) } else { day };
+        let end_date = if to <= from {
+            next(start_date)
+        } else {
+            start_date
+        };
+        Slot {
+            from: start_date.and_time(from),
+            to: end_date.and_time(to),
+        }
+    }
+
+    /// The pieces of play that fall inside the slot, earliest first.
+    fn pieces(&self, played: &[Played]) -> Vec<(NaiveDateTime, NaiveDateTime)> {
+        let mut pieces: Vec<_> = played
+            .iter()
+            .map(|p| (p.from.max(self.from), p.to.min(self.to)))
+            .filter(|(from, to)| to > from)
+            .collect();
+        pieces.sort();
+        pieces
+    }
+
+    fn occurrence(
+        &self,
+        id: &str,
+        name: &str,
+        allowance_minutes: u32,
+        played: &[Played],
+        now: NaiveDateTime,
+    ) -> Occurrence {
+        let allowance_seconds = i64::from(allowance_minutes) * 60;
+        let mut played_seconds = 0;
+        let mut broken_at = None;
+        for (from, to) in self.pieces(played) {
+            let left = allowance_seconds - played_seconds;
+            let length = (to - from).num_seconds();
+            if broken_at.is_none() && length > left {
+                broken_at = Some(from + TimeDelta::seconds(left.max(0)));
+            }
+            played_seconds += length;
+        }
+        Occurrence {
+            id: id.to_string(),
+            name: name.to_string(),
+            from: self.from,
+            to: self.to,
+            allowance_seconds,
+            played_seconds,
+            state: if broken_at.is_some() {
+                CommitmentState::Broken
+            } else if self.to > now {
+                CommitmentState::Pending
+            } else {
+                CommitmentState::Kept
+            },
+            broken_at,
+        }
+    }
+}
+
+/// A week is judged by the limits in force at its end, or today for
+/// the week still running.
+fn week_verdict(
+    sets: &[&LimitSet],
+    monday: NaiveDate,
+    today: NaiveDate,
+    by_day: &BTreeMap<NaiveDate, i64>,
+) -> WeekVerdict {
+    let sunday = monday + TimeDelta::days(6);
+    let played_seconds = by_day.range(monday..=sunday).map(|(_, s)| *s).sum();
+    let judged_on = sunday.min(today.max(monday));
+    let cap_minutes = in_force(sets, judged_on).and_then(|s| s.weekly_cap_minutes);
+    WeekVerdict {
+        week: monday,
+        played_seconds,
+        cap_minutes,
+        cap: cap_state(played_seconds, cap_minutes),
+    }
+}

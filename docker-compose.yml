@@ -1,0 +1,13 @@
+services:
+    dev:
+        build: docker
+        working_dir: /work
+        volumes:
+            - .:/work
+            # build output and the crate cache stay off the Windows mount
+            - target:/target
+            - cargo-registry:/usr/local/cargo/registry
+
+volumes:
+    target:
+    cargo-registry:

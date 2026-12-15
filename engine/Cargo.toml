@@ -1,0 +1,11 @@
+[package]
+name = "eight-bells-engine"
+version = "0.1.0"
+description = "Judges playtime against limits the player set: caps, commitments, bedtime."
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

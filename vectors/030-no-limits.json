@@ -1,0 +1,39 @@
+{
+  "about": "Nothing was ever set, and the player is in the universe now: every day is ok, and the open span counts up to now.",
+  "expected": {
+    "days": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "colour": "ok",
+        "commitments": [],
+        "day": "2026-12-15",
+        "from": "2026-12-15T06:00:00",
+        "kind": null,
+        "limits_changed": false,
+        "played_seconds": 3000
+      }
+    ],
+    "weeks": [
+      {
+        "cap": "within",
+        "cap_minutes": null,
+        "played_seconds": 3000,
+        "week": "2026-12-14"
+      }
+    ]
+  },
+  "input": {
+    "now": "2026-12-15T21:00:00+02:00",
+    "range": {
+      "from": "2026-12-15",
+      "to": "2026-12-15"
+    },
+    "spans": [
+      {
+        "from": "2026-12-15T20:10:00+02:00",
+        "run_started": "2026-12-15T20:00:00+02:00"
+      }
+    ]
+  }
+}

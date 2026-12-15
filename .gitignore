@@ -1,0 +1,9 @@
+target/
+node_modules/
+dist/
+*.pyd
+*.whl
+.env
+.env.*
+.claude/settings.local.json
+.idea/
