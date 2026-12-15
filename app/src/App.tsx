@@ -64,16 +64,20 @@ function short(seconds: number): string {
   return h === 0 ? `${m}m` : m === 0 ? `${h}h` : `${h}h ${m}m`;
 }
 
-/** A cap as a slim bar: how much of it is played, the numbers inside. */
+/** An allowance as a slim bar: full at the start of the day or week, drawn down as play goes on. */
 function Meter({ label, cap, left }: { label: string; cap: number; left: number }) {
-  const played = cap - left;
-  const colour = played > cap * SEVERE ? COLOUR.far : played > cap ? COLOUR.past : COLOUR.within;
+  const over = -left;
+  // once it is spent the bar is empty, and its edge and words say how far past
+  const tone = over > cap * (SEVERE - 1) ? COLOUR.far : over > 0 ? COLOUR.past : undefined;
   return (
-    <div className="meter" title={left >= 0 ? `${span(left)} left` : `${span(left)} past the cap`}>
-      <div className="fill" style={{ width: `${Math.min(1, played / cap) * 100}%`, background: colour }} />
-      <span className="what">{label}</span>
-      <span className="of">
-        {short(played)} / {short(cap)}
+    <div className="meter" style={tone ? { borderColor: tone } : undefined} title={`${span(cap - left)} played of ${span(cap)}`}>
+      <div className="fill" style={{ width: `${Math.max(0, Math.min(1, left / cap)) * 100}%` }} />
+      <span className="what">
+        {label}
+        <b>{short(cap)}</b>
+      </span>
+      <span className="of" style={tone ? { color: tone } : undefined}>
+        {left >= 0 ? `${short(left)} left` : `${short(over)} over`}
       </span>
     </div>
   );
