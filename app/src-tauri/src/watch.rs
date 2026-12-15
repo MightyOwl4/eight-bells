@@ -134,7 +134,8 @@ impl Watch {
         let read = std::fs::read_to_string(&self.limits_path)
             .map_err(|e| e.to_string())
             .and_then(|text| {
-                serde_json::from_str::<Vec<LimitSet>>(&text).map_err(|e| e.to_string())
+                serde_json::from_str::<Vec<LimitSet>>(text.trim_start_matches('\u{feff}'))
+                    .map_err(|e| e.to_string())
             });
         match read {
             Ok(limits) => {

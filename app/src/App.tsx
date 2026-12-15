@@ -28,6 +28,8 @@ type Report = {
   installs: string[];
   limits_file: string;
   limits_error: string | null;
+  settings_file: string;
+  settings_error: string | null;
   silenced_until: string | null;
 };
 
@@ -98,6 +100,10 @@ export default function App() {
         <div>
           Limits: {report.limits_file}
           {report.limits_error && <b style={{ color: COLOUR.broken }}> — not used: {report.limits_error}</b>}
+        </div>
+        <div>
+          Settings: {report.settings_file}
+          {report.settings_error && <b style={{ color: COLOUR.broken }}> — not used: {report.settings_error}</b>}
         </div>
         {report.silenced_until && <div>Silenced until {new Date(report.silenced_until).toLocaleTimeString()}</div>}
         {output.bells.next && <div>Next bell, should nothing change: {output.bells.next.replace("T", " ").slice(0, 16)}</div>}

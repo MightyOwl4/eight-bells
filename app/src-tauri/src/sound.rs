@@ -25,6 +25,20 @@ fn default_sound(kind: BellKind) -> &'static [u8] {
     }
 }
 
+/// The name a kind of bell's sound goes by in `settings.json`. The
+/// bells past a cap ring as the one at the cap, the week's as the day's.
+pub fn sound_name(kind: BellKind) -> &'static str {
+    match kind {
+        BellKind::CapAhead | BellKind::WeekAhead => "cap_ahead",
+        BellKind::CapReached | BellKind::CapOver | BellKind::WeekReached | BellKind::WeekOver => {
+            "cap_reached"
+        }
+        BellKind::Commitment => "commitment",
+        BellKind::BedtimeAhead => "bedtime_ahead",
+        BellKind::Bedtime => "bedtime",
+    }
+}
+
 pub struct Stroke {
     pub kind: BellKind,
     /// A sound file of the player's own, in place of the default.

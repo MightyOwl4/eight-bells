@@ -45,7 +45,8 @@ starts when the ones above it that it needs are done.
 - [x] T17 Tray: tooltip, Open, Silence 15 / 30, Quit; close hides.
 - [x] T18 Sounds (rodio), a default per bell kind — a real
       ship's bell (Sojan on Freesound, CC0), `tools/make_bells.sh`.
-- [ ] T18a The player's own sound file per bell kind; volume.
+- [x] T18a The player's own sound file per bell kind; volume —
+      `settings.json`, read again when it changes.
 - [x] T19 Notifications.
 - [ ] T19a The launcher splash as a window (a notification for now).
 - [x] T20 `limits.json`, read again when it changes; single instance.

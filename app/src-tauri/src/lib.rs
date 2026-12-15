@@ -2,6 +2,7 @@
 //! reads the game's logs and rings the bells.
 
 mod presence;
+mod settings;
 mod sound;
 mod watch;
 mod words;
@@ -24,7 +25,8 @@ use tauri_plugin_notification::NotificationExt;
 
 use crate::{
     presence::Running,
-    sound::{Bellman, Stroke},
+    settings::SettingsFile,
+    sound::{Bellman, Stroke, sound_name},
     watch::Watch,
 };
 
@@ -59,6 +61,8 @@ struct Report {
     installs: Vec<String>,
     limits_file: String,
     limits_error: Option<String>,
+    settings_file: String,
+    settings_error: Option<String>,
     silenced_until: Option<DateTime<Local>>,
 }
 
@@ -85,10 +89,13 @@ fn keep_watch(app: AppHandle, board: Board) {
         .app_data_dir()
         .map(|dir| dir.join("limits.json"))
         .unwrap_or_else(|_| "limits.json".into());
+    let settings_path = limits_file.with_file_name("settings.json");
+    let mut settings = SettingsFile::new(settings_path.clone());
     let mut watch = Watch::begin(limits_file.clone());
     let bellman = Bellman::start();
     loop {
         let now = Local::now();
+        settings.refresh();
         let silenced_until = board.open().silenced_until.filter(|until| *until > now);
         match watch.look(now, silenced_until) {
             Ok(look) => {
@@ -96,8 +103,8 @@ fn keep_watch(app: AppHandle, board: Board) {
                     if !bell.splash {
                         bellman.ring(Stroke {
                             kind: bell.kind,
-                            own: None,
-                            volume: 0.8,
+                            own: settings.settings.sounds.get(sound_name(bell.kind)).cloned(),
+                            volume: settings.settings.volume,
                         });
                     }
                     let words = words::words(bell, &look.output.left);
@@ -125,6 +132,8 @@ fn keep_watch(app: AppHandle, board: Board) {
                         .collect(),
                     limits_file: limits_file.display().to_string(),
                     limits_error: watch.limits_error.clone(),
+                    settings_file: settings_path.display().to_string(),
+                    settings_error: settings.error.clone(),
                     silenced_until,
                 };
                 let _ = app.emit("report", &report);
