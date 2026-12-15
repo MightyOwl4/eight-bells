@@ -60,7 +60,7 @@ impl Bellman {
             .spawn(move || {
                 for stroke in waiting {
                     if let Err(why) = ring(&stroke) {
-                        eprintln!("bell not rung: {why}");
+                        crate::log::fault(&format!("bell not rung: {why}"));
                     }
                 }
             })

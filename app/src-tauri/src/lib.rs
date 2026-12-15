@@ -1,6 +1,7 @@
 //! The standalone app: a tray icon, a window, and the watch that
 //! reads the game's logs and rings the bells.
 
+mod log;
 mod presence;
 mod settings;
 mod sound;
@@ -92,6 +93,7 @@ fn keep_watch(app: AppHandle, board: Board) {
         .map(|dir| dir.join("limits.json"))
         .unwrap_or_else(|_| "limits.json".into());
     let settings_path = limits_file.with_file_name("settings.json");
+    log::start(limits_file.with_file_name("eight-bells.log"));
     let mut settings = SettingsFile::new(settings_path.clone());
     let mut watch = Watch::begin(limits_file.clone());
     let bellman = Bellman::start();
@@ -108,12 +110,15 @@ fn keep_watch(app: AppHandle, board: Board) {
                     .cloned(),
                 volume: settings.settings.volume,
             });
-            let _ = app
+            if let Err(why) = app
                 .notification()
                 .builder()
                 .title("A bell, to try it")
                 .body("This is how Eight Bells sounds and where it shows.")
-                .show();
+                .show()
+            {
+                log::fault(&format!("notification not shown: {why}"));
+            }
         }
         let silenced_until = board.open().silenced_until.filter(|until| *until > now);
         match watch.look(now, silenced_until) {
@@ -127,12 +132,15 @@ fn keep_watch(app: AppHandle, board: Board) {
                         });
                     }
                     let words = words::words(bell, &look.output.left);
-                    let _ = app
+                    if let Err(why) = app
                         .notification()
                         .builder()
                         .title(words.title)
                         .body(words.body)
-                        .show();
+                        .show()
+                    {
+                        log::fault(&format!("notification not shown: {why}"));
+                    }
                 }
                 if let Some(tray) = app.tray_by_id("main") {
                     let _ = tray.set_tooltip(Some(words::tooltip(&look.output.left)));
@@ -158,7 +166,7 @@ fn keep_watch(app: AppHandle, board: Board) {
                 let _ = app.emit("report", &report);
                 board.open().report = Some(report);
             }
-            Err(why) => eprintln!("the watch could not judge: {why}"),
+            Err(why) => log::fault(&format!("the watch could not judge: {why}")),
         }
         thread::sleep(LOOK_EVERY);
     }
