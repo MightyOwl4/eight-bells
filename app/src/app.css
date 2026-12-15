@@ -249,13 +249,21 @@ body,
   border-bottom: 1px solid var(--line);
 }
 .app > header img {
-  border-radius: 10px;
+  border-radius: 7px;
+}
+.brand {
+  flex: none;
+}
+.brand .name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 .slogan {
   color: var(--dim);
   font-size: 12px;
   line-height: 1.35;
-  margin-top: 0.15rem;
+  margin-top: 0.35rem;
 }
 .app > main.page {
   flex: 1;
@@ -311,9 +319,6 @@ footer.status .paths {
 }
 .app > header .tabs {
   margin-left: 0;
-  flex: none;
-}
-.app > header > div:first-of-type {
   flex: none;
 }
 .meter {

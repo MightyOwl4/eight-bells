@@ -100,9 +100,11 @@ export default function App() {
   const weekCap = report?.output.weeks.find((w) => w.week === thisWeek)?.cap_minutes ?? null;
   const header = (
     <header>
-      <img src={logo} alt="" width={44} height={44} />
-      <div>
-        <h1>Eight Bells</h1>
+      <div className="brand">
+        <div className="name">
+          <img src={logo} alt="" width={30} height={30} />
+          <h1>Eight Bells</h1>
+        </div>
         <div className="slogan">
           We all need to touch grass now and then.
           <br />

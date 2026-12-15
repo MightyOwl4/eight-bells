@@ -1,7 +1,7 @@
 //! The watch: reads the game's logs, sees what is running, and asks
 //! the engine what that comes to.
 
-use std::{path::PathBuf, time::SystemTime};
+use std::{collections::HashSet, path::PathBuf, time::SystemTime};
 
 use chrono::{DateTime, Datelike, FixedOffset, Local, NaiveDate, TimeDelta, Utc};
 use eight_bells_engine::{
@@ -19,6 +19,9 @@ pub struct Watch {
     /// The runs in the kept logs, read once.
     past: Vec<Run>,
     followers: Vec<Follower>,
+    /// When each of those runs was started: what tells one run from
+    /// another.
+    started: HashSet<DateTime<Utc>>,
     /// The runs in the live logs, as of the last look.
     live: Vec<Run>,
     /// Counts up when the limits were read anew.
@@ -45,10 +48,15 @@ impl Watch {
     /// Finds the game and reads its kept logs — seconds of work.
     pub fn begin(limits_path: PathBuf) -> Watch {
         let installs = find::installs();
+        // A channel's folder is often made as a copy of another, logs
+        // and all: a run is one run however many folders hold its log.
         let mut past = Vec::new();
+        let mut started = HashSet::new();
         for install in &installs {
             for log in backups(&install.folder) {
-                if let Ok(Some(run)) = read_log(&log) {
+                if let Ok(Some(run)) = read_log(&log)
+                    && started.insert(run.started)
+                {
                     past.push(run);
                 }
             }
@@ -61,6 +69,7 @@ impl Watch {
             installs,
             past,
             followers,
+            started,
             live: Vec::new(),
             limits_version: 0,
             eye: Eye::new(),
@@ -89,6 +98,10 @@ impl Watch {
             let _ = follower.poll();
             self.live.extend(follower.run(game_running));
         }
+        // a live log that is a copy of a kept one, or of another
+        let mut seen = HashSet::new();
+        self.live
+            .retain(|run| !self.started.contains(&run.started) && seen.insert(run.started));
         let in_universe = self
             .live
             .iter()
