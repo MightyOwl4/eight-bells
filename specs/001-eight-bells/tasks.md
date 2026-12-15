@@ -48,7 +48,8 @@ starts when the ones above it that it needs are done.
 - [x] T18a The player's own sound file per bell kind; volume —
       `settings.json`, read again when it changes.
 - [x] T19 Notifications.
-- [ ] T19a The launcher splash as a window (a notification for now).
+- [x] T19a The launcher splash as a window; the launcher is open
+      while it shows a window (its process stays in the tray).
 - [x] T20 `limits.json`, read again when it changes; single instance.
 - [ ] T20a `settings.json`; autostart; start hidden in the tray.
 - [ ] T20b The app's own icon (Tauri's stands in).

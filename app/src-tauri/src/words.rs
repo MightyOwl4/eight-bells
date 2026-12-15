@@ -2,6 +2,7 @@
 
 use eight_bells_engine::{Bell, BellKind, Left};
 
+#[derive(Clone, serde::Serialize)]
 pub struct Words {
     pub title: String,
     pub body: String,

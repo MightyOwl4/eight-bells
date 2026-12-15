@@ -18,7 +18,7 @@ use chrono::{DateTime, Local, TimeDelta};
 use eight_bells_engine::{BellKind, Output};
 use serde::Serialize;
 use tauri::{
-    AppHandle, Emitter, Manager, State, WindowEvent,
+    AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent,
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
@@ -41,6 +41,8 @@ struct Shared {
     silenced_until: Option<DateTime<Local>>,
     /// Asked for from the tray: ring one bell, to hear and see it.
     try_a_bell: bool,
+    /// What the splash says, while it shows.
+    splash: Option<words::Words>,
 }
 
 #[derive(Clone, Default)]
@@ -72,6 +74,43 @@ struct Report {
 #[tauri::command]
 fn report(board: State<Board>) -> Option<Report> {
     board.open().report.clone()
+}
+
+/// What the splash window is to say.
+#[tauri::command]
+fn splash(board: State<Board>) -> Option<words::Words> {
+    board.open().splash.clone()
+}
+
+#[tauri::command]
+fn dismiss_splash(app: AppHandle) {
+    if let Some(window) = app.get_webview_window("splash") {
+        let _ = window.destroy();
+    }
+}
+
+/// The splash: a small window in front of the launcher, said once,
+/// closed with a click, and nothing follows from it. Never shown
+/// while the game runs.
+fn show_splash(app: &AppHandle, words: words::Words) {
+    app.state::<Board>().open().splash = Some(words);
+    if let Some(old) = app.get_webview_window("splash") {
+        let _ = old.destroy();
+    }
+    let built =
+        WebviewWindowBuilder::new(app, "splash", WebviewUrl::App("index.html?splash".into()))
+            .title("Eight Bells")
+            .inner_size(460.0, 230.0)
+            .resizable(false)
+            .minimizable(false)
+            .maximizable(false)
+            .always_on_top(true)
+            .skip_taskbar(true)
+            .center()
+            .build();
+    if let Err(why) = built {
+        log::fault(&format!("splash not shown: {why}"));
+    }
 }
 
 fn show_main(app: &AppHandle) {
@@ -132,6 +171,10 @@ fn keep_watch(app: AppHandle, board: Board) {
                         });
                     }
                     let words = words::words(bell, &look.output.left);
+                    if bell.splash {
+                        show_splash(&app, words);
+                        continue;
+                    }
                     if let Err(why) = app
                         .notification()
                         .builder()
@@ -181,7 +224,7 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_notification::init())
         .manage(Board::default())
-        .invoke_handler(tauri::generate_handler![report])
+        .invoke_handler(tauri::generate_handler![report, splash, dismiss_splash])
         .setup(|app| {
             let open = MenuItem::with_id(app, "open", "Open Eight Bells", true, None::<&str>)?;
             let silence_15 =
@@ -241,7 +284,9 @@ pub fn run() {
         })
         // closing the window keeps the app in the tray
         .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { api, .. } = event {
+            if let WindowEvent::CloseRequested { api, .. } = event
+                && window.label() == "main"
+            {
                 api.prevent_close();
                 let _ = window.hide();
             }
