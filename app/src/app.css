@@ -1,0 +1,176 @@
+:root {
+  --bg: #15202b;
+  --panel: #1c2a38;
+  --line: #2f4254;
+  --text: #e8edf2;
+  --dim: #9fb0c0;
+  --gold: #d9a400;
+  --ok: #4a90b8;
+  --red: #d2503f;
+  --green: #5fae6b;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+main.page {
+  padding: 1.25rem 1.75rem 2rem;
+}
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+h2 {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 1.6rem 0 0.6rem;
+}
+.dim {
+  color: var(--dim);
+}
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+.tabs button,
+button.plain {
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+}
+.tabs button.on,
+button.main {
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+input,
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.2rem 0.35rem;
+}
+input[type="number"] {
+  width: 4.2em;
+}
+input[type="range"] {
+  padding: 0;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  min-height: 2rem;
+}
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0.75rem;
+}
+.chip {
+  font: inherit;
+  font-size: 12px;
+  color: var(--dim);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.05rem 0.5rem;
+  cursor: pointer;
+}
+.chip.on {
+  color: var(--text);
+  border-color: var(--gold);
+}
+.error {
+  color: var(--red);
+}
+.saved {
+  color: var(--green);
+}
+
+/* the week: seven days side by side, each from its turn-over hour */
+.week {
+  display: grid;
+  grid-template-columns: 3rem repeat(7, 1fr);
+  gap: 4px;
+}
+.week .head {
+  text-align: center;
+  padding-bottom: 0.3rem;
+}
+.week .day {
+  position: relative;
+  height: 300px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.week .hours {
+  position: relative;
+  height: 300px;
+  color: var(--dim);
+  font-size: 11px;
+}
+.week .hours span {
+  position: absolute;
+  right: 0.4rem;
+  transform: translateY(-50%);
+}
+.week .tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--line);
+  opacity: 0.5;
+}
+.week .band {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  border-radius: 4px;
+  font-size: 11px;
+  padding: 1px 4px;
+  overflow: hidden;
+  box-sizing: border-box;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.week .band.commitment {
+  background: rgba(217, 164, 0, 0.28);
+  border: 1px solid var(--gold);
+}
+.week .band.bedtime {
+  background: rgba(10, 14, 20, 0.85);
+  border: 1px solid #4b5f73;
+  color: var(--dim);
+}

@@ -4,6 +4,7 @@
 mod log;
 mod presence;
 mod settings;
+mod setup;
 mod sound;
 mod watch;
 mod words;
@@ -125,6 +126,14 @@ fn silence(app: &AppHandle, minutes: i64) {
     app.state::<Board>().open().silenced_until = Some(Local::now() + TimeDelta::minutes(minutes));
 }
 
+/// A file of the app's own, in its data folder.
+fn data_file(app: &AppHandle, name: &str) -> std::path::PathBuf {
+    app.path()
+        .app_data_dir()
+        .map(|dir| dir.join(name))
+        .unwrap_or_else(|_| name.into())
+}
+
 fn keep_watch(app: AppHandle, board: Board) {
     let limits_file = app
         .path()
@@ -135,7 +144,7 @@ fn keep_watch(app: AppHandle, board: Board) {
     log::start(limits_file.with_file_name("eight-bells.log"));
     let mut settings = SettingsFile::new(settings_path.clone());
     let mut watch = Watch::begin(limits_file.clone());
-    let bellman = Bellman::start();
+    let bellman = app.state::<Bellman>();
     loop {
         let now = Local::now();
         settings.refresh();
@@ -229,7 +238,18 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_notification::init())
         .manage(Board::default())
-        .invoke_handler(tauri::generate_handler![report, splash, dismiss_splash])
+        .manage(Bellman::start())
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![
+            report,
+            splash,
+            dismiss_splash,
+            setup::limits_now,
+            setup::save_limits,
+            setup::settings_now,
+            setup::save_settings,
+            setup::try_bell
+        ])
         .setup(|app| {
             let open = MenuItem::with_id(app, "open", "Open Eight Bells", true, None::<&str>)?;
             let silence_15 =

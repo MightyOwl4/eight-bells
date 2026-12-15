@@ -134,6 +134,14 @@ fn validate(input: &Input) -> Result<(), String> {
     Ok(())
 }
 
+/// The player's day a moment is part of under these limits — the
+/// day a limit set saved at that moment is made on.
+pub fn day_at(limits: &[LimitSet], at: Local) -> NaiveDate {
+    let mut sets: Vec<&LimitSet> = limits.iter().collect();
+    sets.sort_by_key(|s| s.made_on);
+    day_of(&sets, at.naive_local())
+}
+
 /// The limit set that judges `day`: the last one saved on or before
 /// it. Days before the first set are judged by the first.
 fn in_force<'a>(sets: &[&'a LimitSet], day: NaiveDate) -> Option<&'a LimitSet> {

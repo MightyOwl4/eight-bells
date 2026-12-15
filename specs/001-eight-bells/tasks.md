@@ -51,7 +51,8 @@ starts when the ones above it that it needs are done.
 - [x] T19a The launcher splash as a window; the launcher is open
       while it shows a window (its process stays in the tray).
 - [x] T20 `limits.json`, read again when it changes; single instance.
-- [ ] T20a `settings.json`; autostart; start hidden in the tray.
+- [x] T20a `settings.json`; faults to `eight-bells.log`.
+- [ ] T20d Autostart; start hidden in the tray.
 - [ ] T20b The app's own icon (Tauri's stands in).
 - [ ] T20c Run beside the game: the bells, the notifications, the
       tray, what it costs in memory.
@@ -63,8 +64,9 @@ starts when the ones above it that it needs are done.
       left today.
 - [ ] T22 The week grid component: bands for commitments and
       bedtime, columns from the day's turn-over hour.
-- [ ] T22a Setup on the grid: day kinds, caps, commitments, bedtime;
-      saving appends a dated limit set.
+- [x] T22a Setup: the week drawn, day kinds, caps, commitments,
+      bedtime, the bells; saving appends a dated limit set.
+- [ ] T22c Setup by hand on the grid: drag a slot, pull its ends.
 - [ ] T22b Info, the week view on the grid: spans at their times,
       red after `broken_at`, the cap strip.
 - [ ] T23 Manual pages of the site.

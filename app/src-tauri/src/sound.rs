@@ -39,6 +39,19 @@ pub fn sound_name(kind: BellKind) -> &'static str {
     }
 }
 
+/// The bell a name in `settings.json` stands for.
+pub fn kind_named(name: &str) -> Option<BellKind> {
+    [
+        BellKind::CapAhead,
+        BellKind::CapReached,
+        BellKind::Commitment,
+        BellKind::BedtimeAhead,
+        BellKind::Bedtime,
+    ]
+    .into_iter()
+    .find(|kind| sound_name(*kind) == name)
+}
+
 pub struct Stroke {
     pub kind: BellKind,
     /// A sound file of the player's own, in place of the default.
