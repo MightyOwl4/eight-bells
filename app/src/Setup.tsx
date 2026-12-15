@@ -42,6 +42,15 @@ function turnOf(limits: Limits): string {
   return ends.length ? ends.sort()[0] : "06:00";
 }
 
+/** A saved set with what it leaves out written as what that means. */
+function filled(l: Limits): Limits {
+  const kinds = Object.fromEntries(
+    Object.entries(l.kinds ?? {}).map(([name, k]) => [name, { ...k, bedtime: k.bedtime ? { ...k.bedtime, lead_minutes: k.bedtime.lead_minutes ?? 30 } : k.bedtime }]),
+  );
+  const commitments = (l.commitments ?? []).map((c) => ({ ...c, allowance_minutes: c.allowance_minutes ?? 0 }));
+  return { ...NOTHING_SET, ...l, kinds, commitments };
+}
+
 /** A length of time as hours and minutes. */
 function Span({ value, onChange }: { value: number; onChange: (minutes: number) => void }) {
   return (
@@ -54,15 +63,30 @@ function Span({ value, onChange }: { value: number; onChange: (minutes: number) 
   );
 }
 
+type Band = { key: string; top: number; height: number; label: string; title: string; bedtime: boolean };
+
 /** The week drawn: each day from its turn-over hour, the slots where they fall. */
 function Week({ limits, onKind }: { limits: Limits; onKind: (weekday: number, kind: string) => void }) {
   const turn = minutes(turnOf(limits));
-  const place = (from: string, to: string) => {
+  const marks = [0, 3, 6, 9, 12, 15, 18, 21];
+  // a slot that runs past the day's turn goes on at the top of the next day
+  const days: Band[][] = WEEKDAYS.map(() => []);
+  const draw = (weekday: number, key: string, from: string, to: string, label: string, bedtime: boolean) => {
     const start = (minutes(from) - turn + 1440) % 1440;
     const length = (minutes(to) - minutes(from) + 1440) % 1440 || 1440;
-    return { top: `${(start / 1440) * 100}%`, height: `${(Math.min(length, 1440 - start) / 1440) * 100}%` };
+    const today = Math.min(length, 1440 - start);
+    const title = `${label} ${from}–${to}`;
+    days[weekday].push({ key, top: start, height: today, label, title, bedtime });
+    if (length > today) days[(weekday + 1) % 7].push({ key: `${key}+`, top: 0, height: length - today, label, title, bedtime });
   };
-  const marks = [0, 3, 6, 9, 12, 15, 18, 21];
+  WEEKDAYS.forEach((_, weekday) => {
+    const kind = limits.week[weekday];
+    const bedtime = limits.kinds[kind]?.bedtime;
+    if (bedtime) draw(weekday, "bedtime", bedtime.at, bedtime.until, `Bedtime ${bedtime.at}`, true);
+    limits.commitments
+      .filter((c) => ("kind" in c.days ? c.days.kind === kind : c.days.weekdays.includes(weekday)))
+      .forEach((c) => draw(weekday, c.id, c.from, c.to, c.name, false));
+  });
   return (
     <div className="week">
       <div />
@@ -84,23 +108,15 @@ function Week({ limits, onKind }: { limits: Limits; onKind: (weekday: number, ki
         ))}
       </div>
       {WEEKDAYS.map((name, weekday) => {
-        const kind = limits.week[weekday];
-        const bedtime = limits.kinds[kind]?.bedtime;
-        const cap = limits.kinds[kind]?.daily_cap_minutes;
-        const here = limits.commitments.filter((c) => ("kind" in c.days ? c.days.kind === kind : c.days.weekdays.includes(weekday)));
+        const cap = limits.kinds[limits.week[weekday]]?.daily_cap_minutes;
         return (
           <div className="day" key={name} title={cap ? `cap ${Math.floor(cap / 60)} h ${cap % 60} min` : "no cap"}>
             {marks.slice(1).map((h) => (
               <div className="tick" key={h} style={{ top: `${(h / 24) * 100}%` }} />
             ))}
-            {bedtime && (
-              <div className="band bedtime" style={place(bedtime.at, bedtime.until)}>
-                Bedtime {bedtime.at}
-              </div>
-            )}
-            {here.map((c) => (
-              <div className="band commitment" key={c.id} style={place(c.from, c.to)} title={`${c.name} ${c.from}–${c.to}`}>
-                {c.name}
+            {days[weekday].map((b) => (
+              <div className={b.bedtime ? "band bedtime" : "band commitment"} key={b.key} title={b.title} style={{ top: `${(b.top / 1440) * 100}%`, height: `${(b.height / 1440) * 100}%` }}>
+                {b.label}
               </div>
             ))}
           </div>
@@ -115,10 +131,11 @@ export default function Setup() {
   const [settings, setSettings] = useState<Settings>({});
   const [said, setSaid] = useState<{ error?: string; saved?: string }>({});
   const [changed, setChanged] = useState(false);
+  const [ringing, setRinging] = useState<string | null>(null);
 
   useEffect(() => {
     invoke<Limits | null>("limits_now")
-      .then((l) => setLimits(l ? { ...NOTHING_SET, ...l, kinds: l.kinds ?? {}, commitments: l.commitments ?? [] } : NOTHING_SET))
+      .then((l) => setLimits(l ? filled(l) : NOTHING_SET))
       .catch((e) => {
         setLimits(NOTHING_SET);
         setSaid({ error: String(e) });
@@ -173,6 +190,40 @@ export default function Setup() {
     changeSettings({ ...settings, sounds: rest });
   };
 
+  const ring = async (key: string, bell: string) => {
+    setRinging(key);
+    try {
+      await invoke("try_bell", { name: bell, volume, own: sounds[key] ?? sounds[bell] ?? null });
+    } catch (e) {
+      setSaid({ error: String(e) });
+    } finally {
+      setRinging(null);
+    }
+  };
+  /** Try, pick and forget for one sound: `key` is its name in the settings, `bell` what rings without one. */
+  const soundControls = (key: string, bell: string, without: string) => (
+    <>
+      <button className="plain" disabled={ringing !== null} onClick={() => ring(key, bell)}>
+        {ringing === key ? "Ringing…" : "Try"}
+      </button>
+      <button className="plain" onClick={() => pick(key)}>
+        {sounds[key] ? "Another sound…" : "A sound of your own…"}
+      </button>
+      {sounds[key] ? (
+        <>
+          <span className="dim" title={sounds[key]}>
+            {sounds[key].split(/[\\/]/).pop()}
+          </span>
+          <button className="plain" onClick={() => forget(key)}>
+            Back to {without}
+          </button>
+        </>
+      ) : (
+        <span className="dim">{without}</span>
+      )}
+    </>
+  );
+
   return (
     <>
       <h2>The week</h2>
@@ -200,12 +251,16 @@ export default function Setup() {
                     <input type="time" value={kind.bedtime.at} onChange={(e) => e.target.value && changeKind(name, { ...kind, bedtime: { ...kind.bedtime!, at: e.target.value } })} />
                     <span className="dim">until</span>
                     <input type="time" value={kind.bedtime.until} onChange={(e) => e.target.value && changeKind(name, { ...kind, bedtime: { ...kind.bedtime!, until: e.target.value } })} />
-                    <span className="dim">told</span>
-                    <input type="number" min={0} max={240} step={5} value={kind.bedtime.lead_minutes} onChange={(e) => changeKind(name, { ...kind, bedtime: { ...kind.bedtime!, lead_minutes: Math.max(0, Number(e.target.value)) } })} />
-                    <span className="dim">min ahead</span>
                   </>
                 )}
               </div>
+              {kind.bedtime && (
+                <div className="row">
+                  <span className="dim">told</span>
+                  <input type="number" min={0} max={240} step={5} value={kind.bedtime.lead_minutes} onChange={(e) => changeKind(name, { ...kind, bedtime: { ...kind.bedtime!, lead_minutes: Math.max(0, Number(e.target.value)) } })} />
+                  <span className="dim">min ahead</span>
+                </div>
+              )}
             </div>
           );
         })}
@@ -262,7 +317,20 @@ export default function Setup() {
             <input type="time" value={c.to} onChange={(e) => e.target.value && changeCommitment(c.id, { to: e.target.value })} />
             <span className="dim">play allowed</span>
             <Span value={c.allowance_minutes} onChange={(m) => changeCommitment(c.id, { allowance_minutes: m })} />
-            <button className="plain" onClick={() => change({ ...limits, commitments: limits.commitments.filter((o) => o.id !== c.id) })}>
+            {minutes(c.from) < minutes(turnOf(limits)) && (
+              <span className="dim" title="A day runs from the hour it turns to the next; a time before that hour is the end of the day's night.">
+                before the day turns at {turnOf(limits)}: the morning after
+              </span>
+            )}
+            <span className="dim">bell</span>
+            {soundControls(`commitment:${c.id}`, "commitment", "the commitment bell")}
+            <button
+              className="plain"
+              onClick={() => {
+                change({ ...limits, commitments: limits.commitments.filter((o) => o.id !== c.id) });
+                if (sounds[`commitment:${c.id}`]) forget(`commitment:${c.id}`);
+              }}
+            >
               Remove
             </button>
           </div>
@@ -296,24 +364,7 @@ export default function Setup() {
         {BELLS.map(([bell, label]) => (
           <div className="row" key={bell}>
             <span style={{ width: "13em" }}>{label}</span>
-            <button className="plain" onClick={() => invoke("try_bell", { name: bell, volume, own: sounds[bell] ?? null })}>
-              Try
-            </button>
-            <button className="plain" onClick={() => pick(bell)}>
-              A sound of your own…
-            </button>
-            {sounds[bell] ? (
-              <>
-                <span className="dim" title={sounds[bell]}>
-                  {sounds[bell].split(/[\\/]/).pop()}
-                </span>
-                <button className="plain" onClick={() => forget(bell)}>
-                  Back to the bell
-                </button>
-              </>
-            ) : (
-              <span className="dim">the ship's bell</span>
-            )}
+            {soundControls(bell, bell, "the bell")}
           </div>
         ))}
         <div className="dim" style={{ marginTop: "0.4rem" }}>

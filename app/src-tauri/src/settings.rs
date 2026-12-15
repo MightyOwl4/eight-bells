@@ -11,7 +11,8 @@ pub struct Settings {
     /// 0.0 to 1.0
     pub volume: f32,
     /// A sound file per bell: `cap_ahead`, `cap_reached`,
-    /// `commitment`, `bedtime_ahead`, `bedtime`.
+    /// `commitment`, `bedtime_ahead`, `bedtime` — and for one
+    /// commitment alone, `commitment:<its id>`.
     pub sounds: BTreeMap<String, PathBuf>,
 }
 
@@ -21,6 +22,17 @@ impl Default for Settings {
             volume: 0.4,
             sounds: BTreeMap::new(),
         }
+    }
+}
+
+impl Settings {
+    /// The player's own sound for a bell, if they chose one: the
+    /// commitment's own before the one for all commitments.
+    pub fn sound_for(&self, bell: &str, id: Option<&str>) -> Option<PathBuf> {
+        id.filter(|_| bell == "commitment")
+            .and_then(|id| self.sounds.get(&format!("commitment:{id}")))
+            .or_else(|| self.sounds.get(bell))
+            .cloned()
     }
 }
 
@@ -91,6 +103,24 @@ mod tests {
             parse(r#"{"volume": 0.5, "sounds": {"commitment": "C:\\Sounds\\bell.mp3"}}"#).unwrap();
         assert_eq!(s.volume, 0.5);
         assert_eq!(s.sounds["commitment"], PathBuf::from(r"C:\Sounds\bell.mp3"));
+    }
+
+    #[test]
+    fn a_commitment_may_have_a_bell_of_its_own() {
+        let s = parse(r#"{"sounds": {"commitment": "all.mp3", "commitment:run": "run.mp3", "bedtime": "bed.mp3"}}"#).unwrap();
+        assert_eq!(
+            s.sound_for("commitment", Some("run")),
+            Some("run.mp3".into())
+        );
+        assert_eq!(
+            s.sound_for("commitment", Some("evening")),
+            Some("all.mp3".into())
+        );
+        assert_eq!(
+            s.sound_for("bedtime", Some("bedtime")),
+            Some("bed.mp3".into())
+        );
+        assert_eq!(s.sound_for("cap_ahead", None), None);
     }
 
     #[test]

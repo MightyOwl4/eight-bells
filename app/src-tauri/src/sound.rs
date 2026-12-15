@@ -58,6 +58,8 @@ pub struct Stroke {
     pub own: Option<PathBuf>,
     /// 0.0 to 1.0
     pub volume: f32,
+    /// Told when the bell has rung out, or could not ring.
+    pub done: Option<mpsc::Sender<()>>,
 }
 
 /// Rings one bell after another on a thread of its own.
@@ -74,6 +76,9 @@ impl Bellman {
                 for stroke in waiting {
                     if let Err(why) = ring(&stroke) {
                         crate::log::fault(&format!("bell not rung: {why}"));
+                    }
+                    if let Some(done) = &stroke.done {
+                        let _ = done.send(());
                     }
                 }
             })

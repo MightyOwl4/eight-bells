@@ -151,12 +151,9 @@ fn keep_watch(app: AppHandle, board: Board) {
         if std::mem::take(&mut board.open().try_a_bell) {
             bellman.ring(Stroke {
                 kind: BellKind::Commitment,
-                own: settings
-                    .settings
-                    .sounds
-                    .get(sound_name(BellKind::Commitment))
-                    .cloned(),
+                own: settings.settings.sound_for("commitment", None),
                 volume: settings.settings.volume,
+                done: None,
             });
             if let Err(why) = app
                 .notification()
@@ -180,8 +177,11 @@ fn keep_watch(app: AppHandle, board: Board) {
                     if !bell.splash {
                         bellman.ring(Stroke {
                             kind: bell.kind,
-                            own: settings.settings.sounds.get(sound_name(bell.kind)).cloned(),
+                            own: settings
+                                .settings
+                                .sound_for(sound_name(bell.kind), bell.id.as_deref()),
                             volume: settings.settings.volume,
+                            done: None,
                         });
                     }
                     let words = words::words(bell, &look.output.left);

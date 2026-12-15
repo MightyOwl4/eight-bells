@@ -112,18 +112,30 @@ pub fn save_settings(app: AppHandle, settings: Value) -> Result<(), String> {
     write(&data_file(&app, "settings.json"), &settings)
 }
 
-/// Rings one bell as the Setup screen has it now, saved or not.
+/// Rings one bell as the Setup screen has it now, saved or not, and
+/// answers when it has rung out — so the screen can say it is
+/// ringing.
 #[tauri::command]
-pub fn try_bell(
-    bellman: State<Bellman>,
+pub async fn try_bell(
+    bellman: State<'_, Bellman>,
     name: String,
     volume: f32,
     own: Option<PathBuf>,
 ) -> Result<(), String> {
     let kind =
         crate::sound::kind_named(&name).ok_or_else(|| format!("no bell is called {name}"))?;
-    bellman.ring(Stroke { kind, own, volume });
-    Ok(())
+    let (done, rang) = std::sync::mpsc::channel();
+    bellman.ring(Stroke {
+        kind,
+        own,
+        volume,
+        done: Some(done),
+    });
+    tauri::async_runtime::spawn_blocking(move || {
+        let _ = rang.recv();
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
