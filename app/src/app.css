@@ -59,6 +59,28 @@ button.main {
   padding: 0.35rem 0.9rem;
   cursor: pointer;
 }
+/* a square button holding one icon: the same size whatever it shows */
+button.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  padding: 0;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+button.icon:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+button.icon.bare {
+  border-color: transparent;
+  color: var(--dim);
+}
 button:disabled {
   opacity: 0.45;
   cursor: default;

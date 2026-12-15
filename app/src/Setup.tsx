@@ -19,13 +19,23 @@ type Settings = { volume?: number; sounds?: Record<string, string> };
 
 const KINDS = ["work day", "free day"];
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const BELLS: [string, string][] = [
-  ["cap_ahead", "Ahead of a cap"],
-  ["cap_reached", "A cap reached, and past it"],
-  ["commitment", "A commitment"],
-  ["bedtime_ahead", "Ahead of bedtime"],
-  ["bedtime", "Bedtime"],
+// each bell: its name in the settings, when it rings, what rings unless changed
+const BELLS: [string, string, string][] = [
+  ["cap_ahead", "Ahead of a cap", "one stroke of the ship's bell"],
+  ["cap_reached", "A cap reached, and past it", "a pair on the ship's bell"],
+  ["commitment", "A commitment", "the heavy toll"],
+  ["bedtime_ahead", "Ahead of bedtime", "one stroke of the deep bell"],
+  ["bedtime", "Bedtime", "eight bells"],
 ];
+
+/** A line icon, the size of the text beside it. */
+function Icon({ d, fill }: { d: string; fill?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill={fill ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
 const NOTHING_SET: Limits = {
   week: ["work day", "work day", "work day", "work day", "work day", "free day", "free day"],
   kinds: {},
@@ -200,22 +210,20 @@ export default function Setup() {
       setRinging(null);
     }
   };
-  /** Try, pick and forget for one sound: `key` is its name in the settings, `bell` what rings without one. */
+  /** Play, pick and forget for one sound: `key` is its name in the settings, `bell` what rings without one. */
   const soundControls = (key: string, bell: string, without: string) => (
     <>
-      <button className="plain" disabled={ringing !== null} onClick={() => ring(key, bell)}>
-        {ringing === key ? "Ringing…" : "Try"}
+      <button className="icon" title={ringing === key ? "Ringing" : "Play"} disabled={ringing !== null} onClick={() => ring(key, bell)}>
+        {ringing === key ? <Icon d="M4 9v6M9 5v14M14 8v8M19 10v4" /> : <Icon d="M7 4.5v15l12-7.5z" fill />}
       </button>
-      <button className="plain" onClick={() => pick(key)}>
-        {sounds[key] ? "Another sound…" : "A sound of your own…"}
+      <button className="icon" title="Use a sound file of your own" onClick={() => pick(key)}>
+        <Icon d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12l-2-2.5H4.5A1.5 1.5 0 0 0 3 7.5z" />
       </button>
       {sounds[key] ? (
         <>
-          <span className="dim" title={sounds[key]}>
-            {sounds[key].split(/[\\/]/).pop()}
-          </span>
-          <button className="plain" onClick={() => forget(key)}>
-            Back to {without}
+          <span title={sounds[key]}>{sounds[key].split(/[\\/]/).pop()}</span>
+          <button className="icon bare" title={`Back to ${without}`} onClick={() => forget(key)}>
+            <Icon d="M6 6l12 12M18 6L6 18" />
           </button>
         </>
       ) : (
@@ -323,7 +331,7 @@ export default function Setup() {
               </span>
             )}
             <span className="dim">bell</span>
-            {soundControls(`commitment:${c.id}`, "commitment", "the commitment bell")}
+            {soundControls(`commitment:${c.id}`, "commitment", "as every commitment")}
             <button
               className="plain"
               onClick={() => {
@@ -361,10 +369,10 @@ export default function Setup() {
           <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => changeSettings({ ...settings, volume: Number(e.target.value) })} />
           <span className="dim">{Math.round(volume * 100)}%</span>
         </div>
-        {BELLS.map(([bell, label]) => (
+        {BELLS.map(([bell, label, without]) => (
           <div className="row" key={bell}>
             <span style={{ width: "13em" }}>{label}</span>
-            {soundControls(bell, bell, "the bell")}
+            {soundControls(bell, bell, without)}
           </div>
         ))}
         <div className="dim" style={{ marginTop: "0.4rem" }}>
