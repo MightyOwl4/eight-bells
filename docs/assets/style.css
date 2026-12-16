@@ -1,0 +1,215 @@
+/* The site's one stylesheet: the app's colours, a page that reads. */
+:root {
+    --ground: #15202b;
+    --panel: #1c2a38;
+    --line: #2c3e50;
+    --text: #e6edf3;
+    --dim: #93a4b5;
+    --gold: #d9a400;
+    --blue: #4a90b8;
+    --red: #d2503f;
+    --green: #5fae6b;
+}
+* {
+    box-sizing: border-box;
+}
+html {
+    background: var(--ground);
+    color: var(--text);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+a {
+    color: var(--gold);
+    text-decoration: none;
+}
+a:hover {
+    text-decoration: underline;
+}
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--text);
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+.brand:hover {
+    text-decoration: none;
+}
+.brand img {
+    border-radius: 8px;
+}
+.top nav a {
+    margin-left: 1.25rem;
+}
+.layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 46rem);
+    gap: 2.5rem;
+    width: 100%;
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 3rem;
+}
+.side h2 {
+    margin: 1.4rem 0 0.3rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+.side ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.side a {
+    display: block;
+    padding: 0.2rem 0.6rem;
+    border-left: 2px solid transparent;
+    color: var(--dim);
+}
+.side a:hover,
+.side a.here {
+    color: var(--text);
+    text-decoration: none;
+}
+.side a.here {
+    border-left-color: var(--gold);
+    background: var(--panel);
+}
+main h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
+    line-height: 1.2;
+}
+main h2 {
+    margin: 2.2rem 0 0.5rem;
+    font-size: 1.3rem;
+}
+main h3 {
+    margin: 1.6rem 0 0.4rem;
+    font-size: 1.05rem;
+    color: var(--gold);
+}
+.lede {
+    margin-top: 0;
+    font-size: 1.15rem;
+    color: var(--dim);
+}
+main li {
+    margin: 0.3rem 0;
+}
+code {
+    font: 0.9em Consolas, "Cascadia Mono", monospace;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.05em 0.35em;
+}
+pre {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    overflow-x: auto;
+}
+pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+}
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+}
+th,
+td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.45rem 0.7rem;
+    border-bottom: 1px solid var(--line);
+}
+th {
+    color: var(--dim);
+    font-weight: 600;
+}
+blockquote {
+    margin: 1rem 0;
+    padding: 0.1rem 1rem;
+    border-left: 3px solid var(--gold);
+    background: var(--panel);
+    color: var(--dim);
+}
+.button {
+    display: inline-block;
+    margin: 0.5rem 0.6rem 0.5rem 0;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    background: var(--gold);
+    color: #15202b;
+    font-weight: 600;
+}
+.button.plain {
+    background: none;
+    color: var(--gold);
+}
+.button:hover {
+    text-decoration: none;
+    filter: brightness(1.1);
+}
+/* the little squares and dots the chart is explained with */
+i.sq,
+i.dot {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.3em;
+}
+i.dot {
+    border-radius: 50%;
+}
+.blue {
+    background: var(--blue);
+}
+.gold {
+    background: var(--gold);
+}
+.red {
+    background: var(--red);
+}
+.green {
+    background: var(--green);
+}
+.grey {
+    background: #7f8c99;
+}
+.foot {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--dim);
+    font-size: 0.85rem;
+    text-align: center;
+}
+@media (max-width: 800px) {
+    .layout {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+}

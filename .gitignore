@@ -13,3 +13,8 @@ tools/bell-sources/
 
 # the npm package, built by bindings/wasm/build.sh
 bindings/wasm/pkg/
+
+# the site, built locally
+docs/_site/
+docs/.jekyll-cache/
+docs/Gemfile.lock

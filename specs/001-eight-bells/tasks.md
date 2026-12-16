@@ -24,7 +24,7 @@ starts when the ones above it that it needs are done.
       `launcher | game | universe`; `silenced_until`.
 - [x] T09 Vectors for every rule in the spec, one file per rule;
       input validation and its errors.
-- [ ] T10 Concepts pages of the site, written from the vectors.
+- [x] T10 Concepts pages of the site, written from the vectors.
 
 ## 2. Star Citizen source
 
@@ -76,7 +76,7 @@ starts when the ones above it that it needs are done.
       the fields say the same and cannot be nudged.
 - [x] T22b Info, the week view on the grid: spans at their times,
       red after `broken_at`, the cap strip.
-- [ ] T23 Manual pages of the site.
+- [x] T23 Manual pages of the site (no screenshots yet).
 
 ## 5. Out of the door
 
@@ -85,5 +85,7 @@ starts when the ones above it that it needs are done.
 - [x] T26 Release workflow on a tag: the installer (0.1.0).
 - [x] T26a The wheels (Windows, Linux) and the npm package in the
       release; first proven by the next tag.
-- [ ] T27 Site: home, contributing, about; Pages switched on.
+- [x] T27 Site: home, contributing, about.
+- [ ] T27a Pages switched on (main, `/docs`), once the owner has
+      seen the preview; then the site's address in the README.
 - [x] T28 The repository goes public.

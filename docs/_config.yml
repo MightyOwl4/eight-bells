@@ -1,0 +1,43 @@
+title: Eight Bells
+description: A playtime keeper for Star Citizen. You set your own limits; it rings when one is near, reached or broken.
+repo: https://github.com/MightyOwl4/eight-bells
+download: https://github.com/MightyOwl4/eight-bells/releases/latest
+
+# GitHub Pages serves a project's site under the repository's name.
+# The local preview (docker compose up, in docs/) serves it at the root.
+baseurl: "/eight-bells"
+
+# no theme: one layout and a stylesheet written by hand
+theme: null
+plugins: []
+markdown: kramdown
+
+# the side navigation, in order
+nav:
+    - title: Manual
+      pages:
+          - { title: Installing, url: /manual/installing.html }
+          - { title: Setting limits, url: /manual/limits.html }
+          - { title: The bells, url: /manual/bells.html }
+          - { title: Looking back, url: /manual/playtime.html }
+          - { title: Where things are kept, url: /manual/files.html }
+    - title: Concepts
+      pages:
+          - { title: Playtime and the day, url: /concepts/day.html }
+          - { title: Caps, url: /concepts/caps.html }
+          - { title: Commitments and bedtime, url: /concepts/commitments.html }
+          - { title: A change of limits, url: /concepts/changes.html }
+    - title: Contributing
+      pages:
+          - { title: Building and the way of working, url: /contributing/ }
+          - { title: The engine in your own tool, url: /contributing/engine.html }
+    - title: About
+      pages:
+          - { title: "Privacy, changes, credits", url: /about/ }
+
+exclude:
+    - Gemfile
+    - Gemfile.lock
+    - Dockerfile
+    - docker-compose.yml
+    - vendor/

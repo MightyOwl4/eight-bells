@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title %}{{ page.title }} — {% endif %}{{ site.title }}</title>
+<meta name="description" content="{{ page.lede | default: site.description | strip_html }}">
+<link rel="icon" type="image/svg+xml" href="{{ '/assets/icon.svg' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="{{ '/' | relative_url }}">
+        <img src="{{ '/assets/icon.svg' | relative_url }}" alt="" width="34" height="34">
+        <span>{{ site.title }}</span>
+    </a>
+    <nav>
+        <a href="{{ site.download }}">Download</a>
+        <a href="{{ site.repo }}">Source</a>
+    </nav>
+</header>
+<div class="layout">
+    <aside class="side">
+        <ul><li><a href="{{ '/' | relative_url }}"{% if page.url == '/' %} class="here"{% endif %}>Welcome</a></li></ul>
+        {% for part in site.nav %}
+        <h2>{{ part.title }}</h2>
+        <ul>
+            {% for item in part.pages %}
+            <li><a href="{{ item.url | relative_url }}"{% if page.url == item.url %} class="here"{% endif %}>{{ item.title }}</a></li>
+            {% endfor %}
+        </ul>
+        {% endfor %}
+    </aside>
+    <main>
+        {% if page.title %}<h1>{{ page.title }}</h1>{% endif %}
+        {% if page.lede %}<p class="lede">{{ page.lede }}</p>{% endif %}
+        {{ content }}
+    </main>
+</div>
+<footer class="foot">
+    MIT licence. Not affiliated with Cloud Imperium Games. Nothing on your machine is sent anywhere, this site included: it sets no cookies and counts no visits.
+</footer>
+</body>
+</html>
