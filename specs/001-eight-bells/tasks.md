@@ -52,7 +52,8 @@ starts when the ones above it that it needs are done.
       while it shows a window (its process stays in the tray).
 - [x] T20 `limits.json`, read again when it changes; single instance.
 - [x] T20a `settings.json`; faults to `eight-bells.log`.
-- [ ] T20d Autostart; start hidden in the tray.
+- [x] T20d Autostart, a switch in Setup (off until chosen); started
+      so, it keeps to the tray.
 - [x] T20b The app's own icon: a crow's nest, `app/icon.svg` (a first
       drawing; `npm run tauri icon icon.svg` makes the set).
 - [ ] T20c Run beside the game: the bells, the notifications, the
@@ -80,4 +81,4 @@ starts when the ones above it that it needs are done.
 - [ ] T26a The wheel and the npm package in the release, once T24
       and T25 exist.
 - [ ] T27 Site: home, contributing, about; Pages switched on.
-- [ ] T28 The repository goes public.
+- [x] T28 The repository goes public.

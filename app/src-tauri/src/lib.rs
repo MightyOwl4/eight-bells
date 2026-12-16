@@ -262,14 +262,24 @@ fn keep_watch(app: AppHandle, board: Board) {
     }
 }
 
+/// Said to the app when Windows starts it at sign-in: no window.
+const HIDDEN: &str = "--hidden";
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         // must be the first plugin: a second start shows the first
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            show_main(app)
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if !args.iter().any(|arg| arg == HIDDEN) {
+                show_main(app)
+            }
         }))
         .plugin(tauri_plugin_notification::init())
+        // started by Windows at sign-in, it is told to keep to the tray
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec![HIDDEN]),
+        ))
         // the main window comes back where and as large as it was left;
         // not whether it showed — it is hidden to the tray, not closed
         .plugin(
@@ -294,6 +304,8 @@ pub fn run() {
             setup::save_limits,
             setup::settings_now,
             setup::save_settings,
+            setup::starts_with_windows,
+            setup::start_with_windows,
             setup::try_bell
         ])
         .setup(|app| {
@@ -345,6 +357,12 @@ pub fn run() {
                 tray = tray.icon(icon.clone());
             }
             tray.build(app)?;
+
+            // the window is made unseen, so that a start at sign-in
+            // shows nothing but the tray icon
+            if !std::env::args().any(|arg| arg == HIDDEN) {
+                show_main(app.handle());
+            }
 
             let handle = app.handle().clone();
             let board = app.state::<Board>().inner().clone();

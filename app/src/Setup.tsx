@@ -154,6 +154,8 @@ export default function Setup({ files }: { files: string[] }) {
   const [said, setSaid] = useState<{ error?: string; saved?: string }>({});
   const [changed, setChanged] = useState(false);
   const [ringing, setRinging] = useState<string | null>(null);
+  // whether Windows starts the app at sign-in; null: not known yet
+  const [atSignIn, setAtSignIn] = useState<boolean | null>(null);
 
   useEffect(() => {
     invoke<Limits | null>("limits_now")
@@ -163,7 +165,17 @@ export default function Setup({ files }: { files: string[] }) {
         setSaid({ error: String(e) });
       });
     invoke<Settings>("settings_now").then(setSettings).catch((e) => setSaid({ error: String(e) }));
+    invoke<boolean>("starts_with_windows").then(setAtSignIn).catch(() => setAtSignIn(null));
   }, []);
+
+  async function startAtSignIn(on: boolean) {
+    try {
+      await invoke("start_with_windows", { on });
+      setAtSignIn(await invoke<boolean>("starts_with_windows"));
+    } catch (e) {
+      setSaid({ error: String(e) });
+    }
+  }
 
   if (!limits) return null;
 
@@ -439,6 +451,15 @@ export default function Setup({ files }: { files: string[] }) {
         ))}
         <div className="dim" style={{ marginTop: "0.4rem" }}>
           Changes to the bells are kept as you make them.
+        </div>
+      </div>
+      <h2>The app</h2>
+      <div className="panel">
+        <label>
+          <input type="checkbox" checked={atSignIn === true} disabled={atSignIn === null} onChange={(e) => startAtSignIn(e.target.checked)} /> Start with Windows, in the tray
+        </label>
+        <div className="dim" style={{ marginTop: "0.4rem" }}>
+          A watch that is not kept rings no bells: without this, start Eight Bells yourself before you play.
         </div>
       </div>
       <div className="dim" style={{ marginTop: "1rem", fontSize: 12 }}>

@@ -22,8 +22,9 @@ PC": choose **More info**, then **Run anyway**. If you would rather
 not, the source is here to read and build.
 
 Start Eight Bells from the Start menu. It keeps a small icon by the
-clock; closing its window leaves it there, keeping watch. **It does
-not yet start with Windows** — start it before you play.
+clock; closing its window leaves it there, keeping watch. To have it
+start with Windows, in the tray, tick the box at the foot of Setup
+(from 0.2.0; before that, start it before you play).
 
 ## Use
 

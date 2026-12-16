@@ -8,6 +8,7 @@ use chrono::Local;
 use eight_bells_engine::{DayRange, Input, LimitSet, Presence, day_at, judge};
 use serde_json::Value;
 use tauri::{AppHandle, State};
+use tauri_plugin_autostart::ManagerExt;
 
 use crate::{
     data_file,
@@ -110,6 +111,25 @@ pub fn settings_now(app: AppHandle) -> Result<Value, String> {
 pub fn save_settings(app: AppHandle, settings: Value) -> Result<(), String> {
     serde_json::from_value::<Settings>(settings.clone()).map_err(|e| e.to_string())?;
     write(&data_file(&app, "settings.json"), &settings)
+}
+
+/// Whether Windows starts the app at sign-in. Windows keeps this
+/// itself, among the programs it starts for this user; no file of
+/// ours says it.
+#[tauri::command]
+pub fn starts_with_windows(app: AppHandle) -> Result<bool, String> {
+    app.autolaunch().is_enabled().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn start_with_windows(app: AppHandle, on: bool) -> Result<(), String> {
+    let launch = app.autolaunch();
+    if on {
+        launch.enable()
+    } else {
+        launch.disable()
+    }
+    .map_err(|e| e.to_string())
 }
 
 /// Rings one bell as the Setup screen has it now, saved or not, and

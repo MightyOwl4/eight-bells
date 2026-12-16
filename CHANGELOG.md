@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Start with Windows: a switch at the foot of Setup, off until you
+  choose it. Started so, the app keeps to the tray.
+
 ## 0.1.0 — 2026-12-16
 
 The first version: a watch is kept.
