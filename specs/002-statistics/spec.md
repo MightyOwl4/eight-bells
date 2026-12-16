@@ -1,7 +1,8 @@
 # 002 — Statistics
 
-Status: **draft, being clarified** (2026-12-16: answers to 2, 3 and 4
-folded in; 1 and 5 and the trend's extras open). Follows 001 (the
+Status: **draft, being clarified** (2026-12-16: standalone only, the
+game's own numbers wanted, both pictures of "when", nothing shared;
+three questions open). Follows 001 (the
 limits, the bells, the chart).
 
 ## Why
@@ -55,10 +56,24 @@ One sentence under the chart says the same in words: "This week: 2 h
 
 ### When
 
-- The week as a grid of hours — which hours of which days the play
-  falls in — drawn from the day's turn-over hour like every other
-  grid in the app.
-- Work days against free days.
+Two pictures, for two questions.
+
+**The usual week** — at what hours do I play? The week as a grid of
+hours, laid out as the week view is: seven days across, the hours
+down from the day's turn-over, so a late night is one piece. Each
+hour is shaded by how often the player was in the universe in it,
+over the span picked, and says so when pointed at: "Saturdays at
+22:00: 9 of the last 12." The commitments and bedtime now in force
+are outlined over it, as the bands of the week view — so it shows
+whether the habit lies within the hours meant to be kept.
+
+**The year of days** — when did I play a lot? One small square for
+each day, the weeks side by side, shaded by how much was played that
+day. Over a long span it shows what the usual week averages away:
+the runs of days, the breaks, the heavy stretch after a patch. It
+stands with the trend, and is for spans of three months and more.
+
+Beside them: work days against free days.
 
 ### Against the limits
 
@@ -87,7 +102,10 @@ all.
 ## What it is not
 
 - Not a leaderboard, not shared, not sent anywhere. The numbers stay
-  on the machine like everything else.
+  on the machine like everything else. Pictures such as the usual
+  week and the year of days would be fun to share and to compare —
+  and that runs against what Eight Bells is. If it is ever built, it
+  is Bosun's to build, for players who chose to share there.
 - Not a judge. Looking back uses the verdicts 001 already gives; a
   limit changed today does not rewrite what an old day was.
 
@@ -124,8 +142,6 @@ gone will have none to show.
 2. The trend: a third line for the long view (the last 13 weeks), so
    that a strong trend shows as three lines fanning out? And the
    weekly cap as a level line across the chart, as so much a day?
-3. Anything to take away — a picture or a line of text to post in an
-   org's channel?
-4. The share of the channels: a pie was the first thought. A single
+3. The share of the channels: a pie was the first thought. A single
    bar split in parts reads better when one part is nearly all of it
    — which it will be for most. Either?
