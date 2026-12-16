@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import "./app.css";
 
 type Words = { title: string; body: string };
@@ -12,9 +13,13 @@ export default function Splash() {
 
   useEffect(() => {
     invoke<Words | null>("splash").then(setWords);
+    const heard = listen<Words>("splash", (e) => setWords(e.payload));
     const onKey = (e: KeyboardEvent) => (e.key === "Escape" || e.key === "Enter") && dismiss();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      heard.then((off) => off());
+    };
   }, []);
 
   return (

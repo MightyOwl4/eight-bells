@@ -107,14 +107,18 @@ fn dismiss_splash(app: AppHandle) {
 /// closed with a click, and nothing follows from it. Never shown
 /// while the game runs.
 fn show_splash(app: &AppHandle, words: words::Words) {
-    app.state::<Board>().open().splash = Some(words);
-    if let Some(old) = app.get_webview_window("splash") {
-        let _ = old.destroy();
+    app.state::<Board>().open().splash = Some(words.clone());
+    // one that still shows is told the new words: a window cannot be
+    // made anew in the moment its like is going
+    if let Some(shown) = app.get_webview_window("splash") {
+        let _ = shown.emit("splash", &words);
+        let _ = shown.show();
+        return;
     }
     let built =
         WebviewWindowBuilder::new(app, "splash", WebviewUrl::App("index.html?splash".into()))
             .title("Eight Bells")
-            .inner_size(460.0, 230.0)
+            .inner_size(460.0, 250.0)
             .resizable(false)
             .minimizable(false)
             .maximizable(false)
@@ -188,23 +192,22 @@ fn keep_watch(app: AppHandle, board: Board) {
                 if !matches!(look.running, Running::Launcher { .. }) {
                     dismiss_splash(app.clone());
                 }
-                for bell in &look.output.bells.due {
-                    if !bell.splash {
-                        bellman.ring(Stroke {
-                            kind: bell.kind,
-                            own: settings
-                                .settings
-                                .sound_for(sound_name(bell.kind), bell.id.as_deref()),
-                            volume: settings.settings.volume,
-                            done: None,
-                        });
-                    }
+                // however many slots have nothing left, one splash
+                let splashes: Vec<_> = look.output.bells.due.iter().filter(|b| b.splash).collect();
+                if let Some(words) = words::splash(&splashes, &look.output.left) {
+                    log::note(&format!("splash: {}", words.title));
+                    show_splash(&app, words);
+                }
+                for bell in look.output.bells.due.iter().filter(|b| !b.splash) {
+                    bellman.ring(Stroke {
+                        kind: bell.kind,
+                        own: settings
+                            .settings
+                            .sound_for(sound_name(bell.kind), bell.id.as_deref()),
+                        volume: settings.settings.volume,
+                        done: None,
+                    });
                     let words = words::words(bell, &look.output.left);
-                    if bell.splash {
-                        log::note(&format!("splash: {}", words.title));
-                        show_splash(&app, words);
-                        continue;
-                    }
                     if let Err(why) = app
                         .notification()
                         .builder()

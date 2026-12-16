@@ -53,6 +53,19 @@ pub fn words(bell: &Bell, left: &Left) -> Words {
     Words { title, body }
 }
 
+/// What the splash says when several slots have nothing left at
+/// once: the first by name, the others named after it. One window
+/// says it all.
+pub fn splash(bells: &[&Bell], left: &Left) -> Option<Words> {
+    let (first, others) = bells.split_first()?;
+    let mut said = words(first, left);
+    let names: Vec<&str> = others.iter().filter_map(|b| b.name.as_deref()).collect();
+    if !names.is_empty() {
+        said.body = format!("{} The same goes for: {}.", said.body, names.join(", "));
+    }
+    Some(said)
+}
+
 /// One line for the tray: what is left today.
 pub fn tooltip(left: &Left) -> String {
     let today = match left.today_seconds {

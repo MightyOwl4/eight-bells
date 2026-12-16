@@ -31,7 +31,9 @@ impl Eye {
         }
     }
 
-    pub fn look(&mut self) -> Running {
+    /// `now` is the moment of this look: a launcher first seen in it
+    /// was opened then, not a moment after.
+    pub fn look(&mut self, now: DateTime<Utc>) -> Running {
         let Some(system) = self.system.as_mut() else {
             return Running::Nothing;
         };
@@ -47,7 +49,7 @@ impl Eye {
             .map(|p| p.pid().as_u32())
             .collect();
         if shows_a_window(&launcher) {
-            self.launcher_shown.get_or_insert_with(Utc::now);
+            self.launcher_shown.get_or_insert(now);
         } else {
             self.launcher_shown = None;
         }
