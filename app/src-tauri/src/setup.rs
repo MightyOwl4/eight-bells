@@ -110,12 +110,65 @@ pub fn settings_now(app: AppHandle) -> Result<Value, String> {
 #[tauri::command]
 pub fn save_settings(app: AppHandle, settings: Value) -> Result<(), String> {
     serde_json::from_value::<Settings>(settings.clone()).map_err(|e| e.to_string())?;
+    // the window knows the volume and the sounds; the wish to start
+    // with Windows is not its to drop
+    let mut settings = settings;
+    if settings.get(WISH).is_none()
+        && let (Some(wish), Some(all)) = (wish(&app), settings.as_object_mut())
+    {
+        all.insert(WISH.into(), wish.into());
+    }
     write(&data_file(&app, "settings.json"), &settings)
 }
 
-/// Whether Windows starts the app at sign-in. Windows keeps this
-/// itself, among the programs it starts for this user; no file of
-/// ours says it.
+const WISH: &str = "start_with_windows";
+
+/// The wish as `settings.json` has it; None where it was never said.
+fn wish(app: &AppHandle) -> Option<bool> {
+    read(&data_file(app, "settings.json"))
+        .ok()??
+        .get(WISH)?
+        .as_bool()
+}
+
+fn keep_wish(app: &AppHandle, on: bool) -> Result<(), String> {
+    let path = data_file(app, "settings.json");
+    let mut settings = read(&path)?.unwrap_or_else(|| serde_json::json!({}));
+    match settings.as_object_mut() {
+        Some(all) => all.insert(WISH.into(), on.into()),
+        None => return Err("settings.json is not what it should be".into()),
+    };
+    write(&path, &settings)
+}
+
+/// At each start: an update of the app takes the start with Windows
+/// away with the old version. Where the player wished for it, it is
+/// put back; where it is on and the wish was never written down (it
+/// was switched on before the wish was kept), the wish is written.
+pub fn restore_start_with_windows(app: &AppHandle) {
+    let launch = app.autolaunch();
+    let Ok(on) = launch.is_enabled() else { return };
+    match (wish(app), on) {
+        (Some(true), false) => match launch.enable() {
+            Ok(()) => crate::log::note("start with Windows: put back after an update"),
+            Err(why) => {
+                crate::log::fault(&format!("start with Windows could not be put back: {why}"))
+            }
+        },
+        (None, true) => {
+            if let Err(why) = keep_wish(app, true) {
+                crate::log::fault(&format!(
+                    "the wish to start with Windows could not be kept: {why}"
+                ));
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Whether Windows starts the app at sign-in. Windows keeps the start
+/// itself, among the programs it starts for this user; the wish for
+/// it is in `settings.json` as well, to outlive an update.
 #[tauri::command]
 pub fn starts_with_windows(app: AppHandle) -> Result<bool, String> {
     app.autolaunch().is_enabled().map_err(|e| e.to_string())
@@ -129,7 +182,8 @@ pub fn start_with_windows(app: AppHandle, on: bool) -> Result<(), String> {
     } else {
         launch.disable()
     }
-    .map_err(|e| e.to_string())
+    .map_err(|e| e.to_string())?;
+    keep_wish(&app, on)
 }
 
 /// Rings one bell as the Setup screen has it now, saved or not, and

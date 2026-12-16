@@ -273,6 +273,7 @@ fn keep_watch(app: AppHandle, board: Board) {
     let settings_path = limits_file.with_file_name("settings.json");
     log::start(limits_file.with_file_name("eight-bells.log"));
     log::note(&format!("started: {}", made_of()));
+    setup::restore_start_with_windows(&app);
     let mut settings = SettingsFile::new(settings_path.clone());
     let mut watch = Watch::begin(limits_file.clone());
     let bellman = app.state::<Bellman>();

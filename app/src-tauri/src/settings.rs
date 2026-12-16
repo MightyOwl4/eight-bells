@@ -14,6 +14,10 @@ pub struct Settings {
     /// `commitment`, `bedtime_ahead`, `bedtime` — and for one
     /// commitment alone, `commitment:<its id>`.
     pub sounds: BTreeMap<String, PathBuf>,
+    /// The player's wish to have the app started with Windows. It is
+    /// Windows that keeps the start itself, and an update of the app
+    /// clears that away: the wish is kept here so it can be put back.
+    pub start_with_windows: Option<bool>,
 }
 
 impl Default for Settings {
@@ -21,6 +25,7 @@ impl Default for Settings {
         Settings {
             volume: 0.4,
             sounds: BTreeMap::new(),
+            start_with_windows: None,
         }
     }
 }

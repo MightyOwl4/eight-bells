@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Start with Windows outlives an update. Installing a new version
+  took the switch away with the old one; the app now remembers that
+  you wished for it and puts it back the first time it is started.
+
 ## 0.3.0 — 2026-12-16
 
 The log, read as a whole: Statistics.
