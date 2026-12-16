@@ -41,6 +41,10 @@ jobs:
                   restore-keys: windows-cargo-
             - run: npm ci
               working-directory: app
+            # the cache brings back the installers of builds before: only
+            # this build's is to be found afterwards
+            - run: rm -rf target/release/bundle
+              shell: bash
             - run: npm run tauri build
               working-directory: app
             # the wheel for Windows: built, installed and run against the vectors
