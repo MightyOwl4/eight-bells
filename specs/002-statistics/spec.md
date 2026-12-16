@@ -1,16 +1,15 @@
 # 002 — Statistics
 
-Status: **draft, being clarified** (2026-12-16: standalone only, the
-game's own numbers wanted, both pictures of "when", nothing shared;
-three questions open). Follows 001 (the
+Status: **clarified** (2026-12-16), plan next. Follows 001 (the
 limits, the bells, the chart).
 
 ## Why
 
 The chart answers "how did I do against my limits". It does not
 answer "how do I play": how much in all, at what hours, in how long
-sittings, and whether it is getting better. A player who is trying to
-change a habit wants to see the habit.
+sittings, and whether it is more of late or less. Some want to see
+the habit they are changing; some only want the numbers, as the
+playtime scripts and sites before gave them.
 
 Eight Bells is a playtime log first: it reads every log the game
 keeps, and keeps what it has read. Statistics is where that log is
@@ -19,17 +18,25 @@ read as a whole — of use to a player who has set no limit at all.
 ## What
 
 A third screen beside Playtime and Setup: **Statistics**. It is for
-reading, not for acting on — nothing on it rings, and nothing on it
-is judged anew.
+reading, not for acting on — nothing on it rings.
+
+**Nothing on it is about limits.** No cap, no commitment, no verdict
+appears here. It is the place for the player who wants the numbers
+and the fun of them and cares for no limit at all; how one did
+against one's limits is the Playtime screen's to say.
 
 It says, over a span of time the player picks (this week, this
-month, the last three months, everything there is):
+month, the last three months, everything there is — or the lifetime
+of a patch, below):
 
 ### How much
 
 - Time in the universe in all, and per day played, per day of the
   calendar, per week.
 - The days played and the days not.
+- Streaks and pauses, in days: the longest run of days played in a
+  row and the usual one; the longest run of days not played and the
+  usual one.
 - The longest sitting, the usual sitting, how many sittings.
 
 ### The trend
@@ -43,6 +50,8 @@ smoothed into lines, drawn over the bars:
 
 The line of now above the line of the usual: you are playing more
 than you do. Below: you are easing off. The gap says by how much.
+Two lines and no more: no third for the long view, and no line for a
+cap.
 
 Both are whole weeks on purpose. A week has its rhythm of work days
 and free days, and an average over a span that is not whole weeks
@@ -63,9 +72,8 @@ hours, laid out as the week view is: seven days across, the hours
 down from the day's turn-over, so a late night is one piece. Each
 hour is shaded by how often the player was in the universe in it,
 over the span picked, and says so when pointed at: "Saturdays at
-22:00: 9 of the last 12." The commitments and bedtime now in force
-are outlined over it, as the bands of the week view — so it shows
-whether the habit lies within the hours meant to be kept.
+22:00: 9 of the last 12." No limit is drawn over it: this screen is about the play,
+not about what was meant.
 
 **The year of days** — when did I play a lot? One small square for
 each day, the weeks side by side, shaded by how much was played that
@@ -74,14 +82,6 @@ the runs of days, the breaks, the heavy stretch after a patch. It
 stands with the trend, and is for spans of three months and more.
 
 Beside them: work days against free days.
-
-### Against the limits
-
-- Of the days with a cap: how many within it, past it, far past it.
-- Each commitment, bedtime among them: kept how often, broken how
-  often, and by how much when broken.
-- The longest run of days in a row with nothing stretched or broken,
-  and the run going now.
 
 ### The game's own
 
@@ -92,12 +92,31 @@ Told by the source, not by the engine — they are about Star Citizen:
 - Runs that ended without the game saying goodbye — crashes and
   kills.
 - Each channel (LIVE, PTU, …) on its own, and the share of each in
-  the whole: how much of your time went to testing. For most it will
-  say all of it was LIVE; that is worth seeing too.
+  the whole, drawn as one bar split in parts: how much of your time
+  went to testing. For most it will say all of it was LIVE; that is
+  worth seeing too.
 
 A channel is what the game says it ran as, not the folder its log
 lies in: players copy one channel's folder to make another, logs and
-all.
+all. The log says it near its top (`Environment: PUB`).
+
+### By patch (a stretch)
+
+The span of time may be the lifetime of a patch: "4.10", "4.9". Only
+so far as the minor version — 4.10 is every 4.10.x together.
+
+- The log names the version each run was of (`Branch:
+  sc-alpha-4.10.0`), so nothing is fetched from anywhere: the app
+  makes no request to the network, here as everywhere.
+- A patch's lifetime, as this player lived it, runs from their first
+  run of it on LIVE to their first run of the next. It is a span of
+  time like any other: testing the next patch on the PTU in that
+  time falls within it, and shows in the share of the channels.
+- It is when the player first played a patch, not the day it was
+  released; for a player who was away, the two differ, and the first
+  is the one their numbers are about.
+- The launcher forces the update, so two patches do not overlap on
+  LIVE.
 
 ## What it is not
 
@@ -106,15 +125,15 @@ all.
   week and the year of days would be fun to share and to compare —
   and that runs against what Eight Bells is. If it is ever built, it
   is Bosun's to build, for players who chose to share there.
-- Not a judge. Looking back uses the verdicts 001 already gives; a
-  limit changed today does not rewrite what an old day was.
+- Not a judge: it uses no limit and gives no verdict.
 
 ## For the standalone app
 
 Statistics is the standalone app's. Bosun will not show it: it does
 not hold enough of a player's history for the numbers to mean much.
-So the sums need not be the engine's; what they take from 001 is its
-verdicts, as given.
+So the sums need not be the engine's. What they take from 001 is the
+day: a day here is the player's day, turning over at the same hour as
+everywhere else in the app.
 
 ## Later
 
@@ -131,17 +150,11 @@ Both done in 001:
   game clears its logs away.
 
 What is kept today is when each run was and when the player was in
-the universe. The channel of a run is not kept yet; the logs still
-there will be read once more for it, and a run whose log is already
-gone will have none to show.
+the universe. The channel and the version of a run are not kept yet,
+nor when the game ran outside the universe; the logs still there will
+be read once more for them, and a run whose log is already gone will
+have none to show.
 
 ## Open questions
 
-1. Which of the above matter to you, and what is missing? The list
-   is a first guess.
-2. The trend: a third line for the long view (the last 13 weeks), so
-   that a strong trend shows as three lines fanning out? And the
-   weekly cap as a level line across the chart, as so much a day?
-3. The share of the channels: a pie was the first thought. A single
-   bar split in parts reads better when one part is nearly all of it
-   — which it will be for most. Either?
+None. Next: the plan.
