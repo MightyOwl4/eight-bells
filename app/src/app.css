@@ -716,3 +716,10 @@ table.kinds td {
   min-width: 3px;
   border-radius: 3px;
 }
+.fault {
+  padding: 1.5rem 1.75rem;
+}
+.fault p {
+  max-width: 46rem;
+  overflow-wrap: anywhere;
+}

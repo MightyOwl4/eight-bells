@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import logo from "../icon.svg";
+import Fault from "./Fault";
 import Setup from "./Setup";
 import Statistics from "./Statistics";
 import WeekView, { type Day, mondayOf, shifted } from "./WeekView";
@@ -170,7 +171,9 @@ export default function App() {
         {tab === "setup" ? (
           <Setup files={[report.limits_file, report.settings_file, report.limits_file.replace(/limits\.json$/, "runs.json")]} />
         ) : tab === "statistics" ? (
-          <Statistics today={today} />
+          <Fault>
+            <Statistics today={today} />
+          </Fault>
         ) : (
           <>
             <div className="row" style={{ marginTop: "0.5rem" }}>

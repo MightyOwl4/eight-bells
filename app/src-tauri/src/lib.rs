@@ -105,6 +105,12 @@ fn statistics(
     Some(known.answer(from, to, chrono::Utc::now()))
 }
 
+/// A fault the window met, for the log.
+#[tauri::command]
+fn fault(what: String) {
+    log::fault(&what);
+}
+
 /// What the splash window is to say.
 #[tauri::command]
 fn splash(board: State<Board>) -> Option<words::Words> {
@@ -361,6 +367,7 @@ pub fn run() {
             report,
             history,
             statistics,
+            fault,
             splash,
             dismiss_splash,
             setup::limits_now,
