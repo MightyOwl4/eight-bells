@@ -66,6 +66,9 @@ starts when the ones above it that it needs are done.
       hundreds of MB more for as long as the window exists.
 - [x] T20f Let the window go when it is closed to the tray, and make
       it anew when asked for: the watch needs none of it.
+      Measured 2026-12-16: 20 MB started by Windows and never
+      opened, 35 MB with the window closed again, no browser left
+      running; about 375 MB while the window shows.
 
 ## 4. Screens
 
