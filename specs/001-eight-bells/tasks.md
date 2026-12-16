@@ -57,10 +57,15 @@ starts when the ones above it that it needs are done.
       so, it keeps to the tray.
 - [x] T20b The app's own icon: a crow's nest, `app/icon.svg` (a first
       drawing; `npm run tauri icon icon.svg` makes the set).
-- [ ] T20e To see on Windows: with the app left running, a session
-      stays on the chart when the game is started again.
-- [ ] T20c Run beside the game: the bells, the notifications, the
-      tray, what it costs in memory.
+- [x] T20e Seen on Windows (2026-12-16): with the app left running,
+      the morning's session stayed on the chart when the game was
+      started again at noon.
+- [x] T20c Run beside the game (2026-12-16): the bells rang in play.
+      The app itself holds about 30 MB and a few seconds of processor
+      in a quarter of an hour; the window's WebView2 holds some
+      hundreds of MB more for as long as the window exists.
+- [ ] T20f Let the window go when it is closed to the tray, and make
+      it anew when asked for: the watch needs none of it.
 
 ## 4. Screens
 
