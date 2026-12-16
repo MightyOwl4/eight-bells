@@ -1,6 +1,7 @@
 # Eight Bells
 
 A playtime log for Star Citizen, and a bell for when you want one.
+The manual and the ideas behind it: <https://mightyowl4.github.io/eight-bells/>
 
 Deep in the 'verse it is easy to lose track. Eight Bells is a quiet
 companion for that. It does three things, and you decide how far it
@@ -12,9 +13,9 @@ goes:
 - **It keeps you aware.** With no limits set at all, it still tells
   you where you stand, and when in the day you tend to play.
 - **It helps you keep to your own limits, if you set any.** A cap for
-  the day or the week, hours kept for something else, a bedtime. You set them
-  yourself, while calm, and it rings when one is near, reached or
-  broken. What you do not set is never judged and never rings.
+  the day or the week, hours kept for something else, a bedtime. You
+  set them yourself, while calm, and it rings when one is near,
+  reached or broken. What you do not set is never judged and never rings.
 
 It only ever reminds: it never closes the game, never draws over it,
 never touches its files. No account, nothing sent anywhere.

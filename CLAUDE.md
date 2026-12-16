@@ -27,6 +27,9 @@ Layout:
   a binding. `make bindings` builds both and runs the vectors
   through them.
 - `app/` — the standalone app: Tauri shell, React front.
+- `docs/` — the site, a Jekyll site that GitHub Pages serves from
+  `main`: https://mightyowl4.github.io/eight-bells/. A push that
+  changes it must not say `[skip ci]`, or Pages does not build it.
 - `specs/` — one folder per feature.
 
 ## How we develop (spec-driven, loose)

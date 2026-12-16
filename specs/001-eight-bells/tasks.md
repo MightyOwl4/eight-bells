@@ -86,6 +86,6 @@ starts when the ones above it that it needs are done.
 - [x] T26a The wheels (Windows, Linux) and the npm package in the
       release; first proven by the next tag.
 - [x] T27 Site: home, contributing, about.
-- [ ] T27a Pages switched on (main, `/docs`), once the owner has
-      seen the preview; then the site's address in the README.
+- [x] T27a Pages switched on (main, `/docs`):
+      https://mightyowl4.github.io/eight-bells/
 - [x] T28 The repository goes public.
