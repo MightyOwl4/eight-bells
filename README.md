@@ -1,15 +1,26 @@
 # Eight Bells
 
+A playtime log for Star Citizen, and a bell for when you want one.
+
+Deep in the 'verse it is easy to lose track. Eight Bells is a quiet
+companion for that. It does three things, and you decide how far it
+goes:
+
+- **It shows you your playtime.** It reads the logs the game already
+  keeps and adds them up, day by day and week by week, as far back as
+  the logs go. Install it and your history is there.
+- **It keeps you aware.** With no limits set at all, it still tells
+  you where you stand, and when in the day you tend to play.
+- **It holds you to limits, if you set any.** A cap for the day or the
+  week, hours kept for something else, a bedtime. You set them
+  yourself, while calm, and it rings when one is near, reached or
+  broken. What you do not set is never judged and never rings.
+
+It only ever reminds: it never closes the game, never draws over it,
+never touches its files. No account, nothing sent anywhere.
+
 On a ship, eight bells ends the watch: you are relieved, go below.
-
-Eight Bells is a playtime keeper for Star Citizen. You set your own
-limits while calm — a daily or weekly cap, slots of the week kept for
-something else, a bedtime — and it rings when one is near, reached or
-broken. It only ever reminds: it never closes the game, blocks input
-or touches the game's files.
-
-It reads the game's own log files on your machine. No account, nothing
-sent anywhere.
+Or bed-log.
 
 ## Install
 

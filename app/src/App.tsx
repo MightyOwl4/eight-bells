@@ -110,9 +110,9 @@ export default function App() {
           <h1>Eight Bells</h1>
         </div>
         <div className="slogan">
-          We all need to touch grass now and then.
+          Eight bells: you are relieved.
           <br />
-          Eight Bells rings when you get lost in the 'verse.
+          Go below, or bed-log.
         </div>
       </div>
       <div className="meters">

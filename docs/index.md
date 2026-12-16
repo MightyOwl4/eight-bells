@@ -1,18 +1,36 @@
 ---
 layout: default
 title: Eight Bells
-lede: A playtime keeper for Star Citizen. You set your own limits while calm; it rings when one is near, reached or broken.
+lede: A playtime log for Star Citizen, and a bell for when you want one.
 ---
 
-On a ship, eight bells ends the watch: you are relieved, go below.
+Deep in the 'verse it is easy to lose track. One more run becomes
+three, and the evening is gone before the quantum drive has cooled.
 
-Some of us play more than we mean to. Eight Bells works the way break
-reminders do: you say, ahead of time, how much you want to play and
-which hours belong to something else, and it holds you to that later
-— with a bell, and nothing more.
+Eight Bells is a quiet companion for that. It does three things, and
+you decide how far it goes.
 
 <a class="button" href="{{ site.download }}">Download for Windows</a>
 <a class="button plain" href="{{ '/manual/installing.html' | relative_url }}">How to install</a>
+
+## It shows you your playtime
+
+It reads the logs the game already keeps and adds them up: how long
+you were in the 'verse, day by day and week by week, as far back as
+the logs go. No setup needed; install it and your history is there.
+
+## It keeps you aware
+
+With no limits set at all, it still tells you where you stand: today's
+hours and the week's, in the tray and on the chart, and when in the
+day you tend to play.
+
+## It holds you to limits, if you set any
+
+A cap for the day or the week, hours kept for something else, a
+bedtime. You set them yourself, while calm, and it rings when one is
+near, reached or broken. This part is entirely opt-in: what you do not
+set is never judged and never rings.
 
 ## What you can set
 
@@ -23,8 +41,7 @@ which hours belong to something else, and it holds you to that later
   allowed inside.
 - **A bedtime**, with a warning ahead of it.
 
-Every one of them is optional. What you do not set is never judged
-and never rings.
+Every one of them is optional.
 
 ## What it does about them
 
@@ -44,3 +61,6 @@ and never rings.
   you, no network at all.
 
 It only ever reminds. Who wants a softer limit changes the limit.
+
+> On a ship, eight bells ends the watch: you are relieved, go below.
+> Or bed-log.
