@@ -20,8 +20,8 @@ broken it rings as long as the game runs at all.
 A day in Eight Bells is the player's day, not the calendar's. It turns
 over at one hour, and that hour is, in order:
 
-1. the hour you set yourself (`day_turns_at` in `limits.json` — there
-   is no field for it in Setup yet);
+1. the hour you set yourself ("The day turns at", under the whole
+   week in Setup);
 2. failing that, the hour your bedtime ends — the earliest, where
    nights differ;
 3. failing that, 06:00.

@@ -213,3 +213,15 @@ i.dot {
         gap: 1rem;
     }
 }
+/* a picture of the app: as wide as the text, opened whole by a click */
+.shot {
+    display: block;
+    margin: 1.2rem 0;
+}
+.shot img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}

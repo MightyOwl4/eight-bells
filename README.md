@@ -22,6 +22,8 @@ never touches its files. No account, nothing sent anywhere.
 On a ship, eight bells ends the watch: you are relieved, go below.
 Or bed-log.
 
+![The Playtime screen](docs/assets/screens/playtime.png)
+
 ## Install
 
 Windows 10 or 11. Take the installer from the

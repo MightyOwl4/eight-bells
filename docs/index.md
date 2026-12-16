@@ -13,6 +13,8 @@ you decide how far it goes.
 <a class="button" href="{{ site.download }}">Download for Windows</a>
 <a class="button plain" href="{{ '/manual/installing.html' | relative_url }}">How to install</a>
 
+<a class="shot" href="{{ '/assets/screens/playtime.png' | relative_url }}"><img src="{{ '/assets/screens/playtime.png' | relative_url }}" alt="The Playtime screen: four weeks of bars, and one week drawn hour by hour"></a>
+
 ## It shows you your playtime
 
 It reads the logs the game already keeps and adds them up: how long

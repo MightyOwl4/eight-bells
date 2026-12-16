@@ -4,6 +4,8 @@ title: Looking back
 lede: The Playtime screen — what is left now, four weeks of bars, and one week drawn hour by hour.
 ---
 
+<a class="shot" href="{{ '/assets/screens/playtime.png' | relative_url }}"><img src="{{ '/assets/screens/playtime.png' | relative_url }}" alt="The Playtime screen"></a>
+
 ## What is left
 
 Two slim bars at the top are your allowances: **today** and **this

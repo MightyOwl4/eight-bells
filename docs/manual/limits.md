@@ -7,6 +7,8 @@ lede: The Setup screen is one page, laid out as a week. Everything on it is opti
 Set your limits while calm. The app holds you to them later; that is
 all it is for.
 
+<a class="shot" href="{{ '/assets/screens/setup.png' | relative_url }}"><img src="{{ '/assets/screens/setup.png' | relative_url }}" alt="The Setup screen"></a>
+
 ## The week and its kinds of day
 
 Days that are alike share a **kind**. There are two to begin with —
@@ -37,6 +39,10 @@ night** and give that night a bedtime of its own, or none.
 
 A **weekly cap** stands beside the daily ones. The week runs Monday to
 Sunday.
+
+Here too is the hour **the day turns** over. Left alone it is where
+your bedtime ends, or 06:00 without one; tick it to set an hour of
+your own. See [playtime and the day](../concepts/day.html).
 
 ## Commitments
 

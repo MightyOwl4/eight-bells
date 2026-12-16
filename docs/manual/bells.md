@@ -32,6 +32,8 @@ bedtime included — a small window says so. There is no sound, you can
 dismiss it, and dismissing it changes nothing. It closes by itself
 when the game starts; from there on the bell is the sound.
 
+<a class="shot" href="{{ '/assets/screens/splash.png' | relative_url }}"><img src="{{ '/assets/screens/splash.png' | relative_url }}" alt="The small window shown over the launcher"></a>
+
 ## Silence
 
 The tray menu has **Silence for 15 min** and **Silence for 30 min**.

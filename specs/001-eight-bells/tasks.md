@@ -76,7 +76,7 @@ starts when the ones above it that it needs are done.
       the fields say the same and cannot be nudged.
 - [x] T22b Info, the week view on the grid: spans at their times,
       red after `broken_at`, the cap strip.
-- [x] T23 Manual pages of the site (no screenshots yet).
+- [x] T23 Manual pages of the site (the owner's screenshots, 2026-12-16).
 
 ## 5. Out of the door
 
