@@ -463,7 +463,7 @@ export default function Setup({ files }: { files: string[] }) {
         </div>
       </div>
       <div className="dim" style={{ marginTop: "1rem", fontSize: 12 }}>
-        Kept in plain files, yours to read, copy or edit:
+        Kept in plain files, yours to read and copy — your limits, your settings, and the playtime read from the game's logs:
         {files.map((file) => (
           <div key={file}>{file}</div>
         ))}

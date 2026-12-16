@@ -4,6 +4,11 @@
 
 - Start with Windows: a switch at the foot of Setup, off until you
   choose it. Started so, the app keeps to the tray.
+- Your playtime stays known when the game clears its logs away, as
+  it does when reinstalled: what was read is kept in `runs.json`
+  beside your limits. Starting is quicker for it, too.
+- Fixed: with the app left running, a session dropped off the chart
+  once the game was started again, until the app was restarted.
 
 ## 0.1.0 — 2026-12-16
 

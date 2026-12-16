@@ -9,19 +9,28 @@ use eight_bells_engine::{
 };
 use eight_bells_sclog::{Follower, Run, backups, find, read_log};
 
-use crate::presence::{Eye, Running};
+use crate::{
+    kept::Kept,
+    log,
+    presence::{Eye, Running},
+};
+
+/// The runs read, kept beside the limits.
+pub const RUNS_FILE: &str = "runs.json";
 
 /// The most days the engine judges at once.
 const MOST_DAYS: i64 = 800;
 
 pub struct Watch {
     pub installs: Vec<find::Install>,
-    /// The runs in the kept logs, read once.
-    past: Vec<Run>,
+    /// The runs that are over: read from the game's logs once and
+    /// kept from then on.
+    kept: Kept,
     followers: Vec<Follower>,
-    /// When each of those runs was started: what tells one run from
-    /// another.
-    started: HashSet<DateTime<Utc>>,
+    /// The runs in the live logs as they would stand if no more were
+    /// written: one that is gone from its log at the next look is
+    /// over, and is kept.
+    closed: Vec<Run>,
     /// The runs in the live logs, as of the last look.
     live: Vec<Run>,
     /// Counts up when the limits were read anew.
@@ -50,26 +59,22 @@ impl Watch {
         let installs = find::installs();
         // A channel's folder is often made as a copy of another, logs
         // and all: a run is one run however many folders hold its log.
-        let mut past = Vec::new();
-        let mut started = HashSet::new();
-        for install in &installs {
-            for log in backups(&install.folder) {
-                if let Ok(Some(run)) = read_log(&log)
-                    && started.insert(run.started)
-                {
-                    past.push(run);
-                }
-            }
-        }
+        let mut kept = Kept::open(limits_path.with_file_name(RUNS_FILE));
+        let logs: Vec<PathBuf> = installs
+            .iter()
+            .flat_map(|install| backups(&install.folder))
+            .collect();
+        kept.take_in(&logs, read_log);
+        save(&mut kept);
         let followers = installs
             .iter()
             .map(|i| Follower::new(i.game_log()))
             .collect();
         Watch {
             installs,
-            past,
+            kept,
             followers,
-            started,
+            closed: Vec::new(),
             live: Vec::new(),
             limits_version: 0,
             eye: Eye::new(),
@@ -93,15 +98,24 @@ impl Watch {
         let game_running = matches!(running, Running::Game { .. });
 
         self.live.clear();
+        let before = std::mem::take(&mut self.closed);
         for follower in &mut self.followers {
             // a log that cannot be read this once is read the next time
             let _ = follower.poll();
             self.live.extend(follower.run(game_running));
+            self.closed.extend(follower.run(false));
         }
+        // the game began a new log: the run of the one before is over
+        for run in before {
+            if !self.closed.iter().any(|now| now.started == run.started) {
+                self.kept.add(run);
+            }
+        }
+        save(&mut self.kept);
         // a live log that is a copy of a kept one, or of another
         let mut seen = HashSet::new();
         self.live
-            .retain(|run| !self.started.contains(&run.started) && seen.insert(run.started));
+            .retain(|run| !self.kept.knows(run.started) && seen.insert(run.started));
         let in_universe = self
             .live
             .iter()
@@ -152,7 +166,8 @@ impl Watch {
     pub fn history(&self, now: DateTime<Local>) -> Result<Output, String> {
         let today = now.date_naive();
         let first = self
-            .past
+            .kept
+            .runs()
             .iter()
             .chain(&self.live)
             .map(|run| local(run.started).date_naive())
@@ -180,7 +195,8 @@ impl Watch {
     /// The game's runs as the engine takes them: each stay in the
     /// universe, in local time, with the start of its run.
     fn spans(&self) -> Vec<Span> {
-        self.past
+        self.kept
+            .runs()
             .iter()
             .chain(&self.live)
             .flat_map(|run| {
@@ -222,6 +238,14 @@ impl Watch {
             }
             Err(why) => self.limits_error = Some(why),
         }
+    }
+}
+
+/// A file that cannot be written costs nothing now: the logs are
+/// read again at the next start.
+fn save(kept: &mut Kept) {
+    if let Err(why) = kept.save() {
+        log::fault(&format!("the runs read were not kept: {why}"));
     }
 }
 

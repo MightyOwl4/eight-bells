@@ -42,8 +42,11 @@ takes the free day's bedtime, Sunday's the work day's. A day is your
 day, not the calendar's — it turns over where bedtime ends.
 
 Your limits and settings are two plain files in
-`%APPDATA%\io.github.mightyowl4.eightbells\`. Uninstalling leaves
-them.
+`%APPDATA%\io.github.mightyowl4.eightbells\`; beside them
+`runs.json` keeps the playtime already read from the game's logs, so
+your past stays known when the game clears its logs away. Uninstalling
+leaves the folder, unless you tick "Delete the application data" in
+the uninstaller.
 
 Good to know:
 

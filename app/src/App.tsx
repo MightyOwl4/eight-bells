@@ -164,7 +164,7 @@ export default function App() {
       {header}
       <main className="page">
         {tab === "setup" ? (
-          <Setup files={[report.limits_file, report.settings_file]} />
+          <Setup files={[report.limits_file, report.settings_file, report.limits_file.replace(/limits\.json$/, "runs.json")]} />
         ) : (
           <>
             <div className="row" style={{ marginTop: "0.5rem" }}>

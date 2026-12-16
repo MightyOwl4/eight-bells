@@ -1,6 +1,7 @@
 //! The standalone app: a tray icon, a window, and the watch that
 //! reads the game's logs and rings the bells.
 
+mod kept;
 mod log;
 mod presence;
 mod settings;

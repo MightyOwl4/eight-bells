@@ -32,8 +32,9 @@ starts when the ones above it that it needs are done.
 - [x] T12 The four lines → runs and spans; a run without a quit
       line; sanitised fixture lines.
 - [x] T13 Follow the live log.
-- [ ] T13a The span cache for finished logs (a year of logs reads in
-      seconds without it; it comes with the app's worker).
+- [x] T13a The runs read are kept (`runs.json`, beside the limits):
+      a log is read once, a run outlives its log, and a run whose
+      log the game has begun anew is kept at once.
 - [x] T13b Runs in UTC → the engine's spans in local time.
 - [x] T14 Launcher / game running, from the process list.
 
