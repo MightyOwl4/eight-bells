@@ -1,7 +1,8 @@
 # 002 — Statistics
 
-Status: **draft, questions open**. Follows 001 (the limits, the
-bells, the chart).
+Status: **draft, being clarified** (2026-12-16: answers to 2, 3 and 4
+folded in; 1 and 5 and the trend's extras open). Follows 001 (the
+limits, the bells, the chart).
 
 ## Why
 
@@ -10,8 +11,9 @@ answer "how do I play": how much in all, at what hours, in how long
 sittings, and whether it is getting better. A player who is trying to
 change a habit wants to see the habit.
 
-Eight Bells reads every log the game keeps, so it has more to tell
-than the eight weeks the chart shows.
+Eight Bells is a playtime log first: it reads every log the game
+keeps, and keeps what it has read. Statistics is where that log is
+read as a whole — of use to a player who has set no limit at all.
 
 ## What
 
@@ -28,7 +30,28 @@ month, the last three months, everything there is):
   calendar, per week.
 - The days played and the days not.
 - The longest sitting, the usual sitting, how many sittings.
-- A trend: the weeks side by side, so a change shows.
+
+### The trend
+
+Playtime by the day is spiky — nothing on a busy Tuesday, nine hours
+on a Saturday — and a change of habit hides in it. So the days are
+smoothed into lines, drawn over the bars:
+
+- **the last 7 days**: how you play now;
+- **the last 28 days**: your usual.
+
+The line of now above the line of the usual: you are playing more
+than you do. Below: you are easing off. The gap says by how much.
+
+Both are whole weeks on purpose. A week has its rhythm of work days
+and free days, and an average over a span that is not whole weeks
+rises and falls with how many weekend days happen to be in it — it
+would move every Sunday with nothing changed. (The idea is the
+trader's chart of fast and slow averages; its usual spans of 3, 5 and
+8 days suit a market, which has no weekend.)
+
+One sentence under the chart says the same in words: "This week: 2 h
+10 a day. Your usual: 3 h 05."
 
 ### When
 
@@ -53,7 +76,13 @@ Told by the source, not by the engine — they are about Star Citizen:
   menus, the loading, the queue).
 - Runs that ended without the game saying goodbye — crashes and
   kills.
-- Each channel (LIVE, PTU, …) on its own.
+- Each channel (LIVE, PTU, …) on its own, and the share of each in
+  the whole: how much of your time went to testing. For most it will
+  say all of it was LIVE; that is worth seeing too.
+
+A channel is what the game says it ran as, not the folder its log
+lies in: players copy one channel's folder to make another, logs and
+all.
 
 ## What it is not
 
@@ -62,24 +91,41 @@ Told by the source, not by the engine — they are about Star Citizen:
 - Not a judge. Looking back uses the verdicts 001 already gives; a
   limit changed today does not rewrite what an old day was.
 
-## What it needs first
+## For the standalone app
+
+Statistics is the standalone app's. Bosun will not show it: it does
+not hold enough of a player's history for the numbers to mean much.
+So the sums need not be the engine's; what they take from 001 is its
+verdicts, as given.
+
+## Later
+
+- One span against another: "this month against the last".
+
+## What it stands on
+
+Both done in 001:
 
 - **All of the history on screen** — the chart and the week view
-  reach back as far as the logs do, not eight weeks.
-- **History the game no longer keeps** — the game clears its old
-  logs in time; what was read once is kept by Eight Bells (001's
-  span cache, T13a), so statistics do not shrink.
+  reach back as far as the logs do.
+- **History the game no longer keeps** — what was read once is kept
+  by Eight Bells (`runs.json`), so statistics do not shrink when the
+  game clears its logs away.
+
+What is kept today is when each run was and when the player was in
+the universe. The channel of a run is not kept yet; the logs still
+there will be read once more for it, and a run whose log is already
+gone will have none to show.
 
 ## Open questions
 
 1. Which of the above matter to you, and what is missing? The list
    is a first guess.
-2. Is this for the standalone app only, or does Bosun's Logbook show
-   it too? (If Bosun too, the sums belong in the engine, where both
-   can ask for them.)
-3. The game's own numbers — crashes, menu time, channels: wanted, or
-   noise?
-4. A span of time to compare with another ("this month against
-   last")?
-5. Anything to take away — a picture or a line of text to post in an
+2. The trend: a third line for the long view (the last 13 weeks), so
+   that a strong trend shows as three lines fanning out? And the
+   weekly cap as a level line across the chart, as so much a day?
+3. Anything to take away — a picture or a line of text to post in an
    org's channel?
+4. The share of the channels: a pie was the first thought. A single
+   bar split in parts reads better when one part is nearly all of it
+   — which it will be for most. Either?
