@@ -25,9 +25,10 @@ appears here. It is the place for the player who wants the numbers
 and the fun of them and cares for no limit at all; how one did
 against one's limits is the Playtime screen's to say.
 
-It says, over a span of time the player picks (this week, this
-month, the last three months, everything there is — or the lifetime
-of a patch, below):
+It says, over a span of time the player picks: the last 30 days, 3
+months, 6 months, everything there is — or the lifetime of a patch,
+below. The spans reach back from today: a week or a month just begun
+has too few days in it to say anything.
 
 ### How much
 
@@ -79,7 +80,8 @@ not about what was meant.
 each day, the weeks side by side, shaded by how much was played that
 day. Over a long span it shows what the usual week averages away:
 the runs of days, the breaks, the heavy stretch after a patch. It
-stands with the trend, and is for spans of three months and more.
+always shows the last year at the least, whatever the span: the days
+of the span stand out, the rest are dimmed.
 
 Beside them: work days against free days.
 

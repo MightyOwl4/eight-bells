@@ -25,6 +25,9 @@ pub struct Answer {
     /// The first day there is anything for, and the player's today.
     pub first: NaiveDate,
     pub today: NaiveDate,
+    /// Every day there is, whatever the span: the picture of the
+    /// days shows the span among them.
+    pub days: Vec<Day>,
     pub patches: Vec<Patch>,
 }
 
@@ -59,6 +62,7 @@ impl Known {
             statistics,
             first: all.from,
             today: all.to,
+            days: all.by_day,
             patches: facts.patches(),
         }
     }

@@ -23,8 +23,9 @@ type Statistics = {
   channels: { channel: string | null; seconds: number }[];
 };
 type Patch = { version: string; from: string };
-type Answer = { statistics: Statistics; first: string; today: string; patches: Patch[] };
-type Span = "week" | "month" | "quarter" | "all" | { patch: string };
+type Answer = { statistics: Statistics; first: string; today: string; days: DayOf[]; patches: Patch[] };
+// the spans reach back from today: a week or a month just begun has too little in it to say anything
+type Span = "month" | "quarter" | "half" | "all" | { patch: string };
 
 // one hue for how much, the more the lighter; told apart from the ground by a gap, not a line
 const NONE = "#223140";
@@ -53,9 +54,9 @@ const channelName = (channel: string | null) => (channel === null ? "not known" 
 
 /** The days asked for; an end left out is as far as there is anything. */
 function ends(span: Span, today: string, patches: Patch[]): { from: string | null; to: string | null } {
-  if (span === "week") return { from: mondayOf(today), to: null };
-  if (span === "month") return { from: `${today.slice(0, 8)}01`, to: null };
+  if (span === "month") return { from: shifted(today, -29), to: null };
   if (span === "quarter") return { from: shifted(today, -90), to: null };
+  if (span === "half") return { from: shifted(today, -181), to: null };
   if (span === "all") return { from: null, to: null };
   const at = patches.findIndex((p) => p.version === span.patch);
   if (at < 0) return { from: null, to: null };
@@ -178,8 +179,10 @@ function Trend({ byDay, today }: { byDay: DayOf[]; today: string }) {
   );
 }
 
-/** A square a day, the weeks side by side. */
-function YearOfDays({ byDay }: { byDay: DayOf[] }) {
+/** A square a day, the weeks side by side: the last year at the least, the span standing out among it. */
+function YearOfDays({ days, from, to, today }: { days: DayOf[]; from: string; to: string; today: string }) {
+  const since = from < shifted(today, -370) ? from : shifted(today, -370);
+  const byDay = days.filter((d) => d.day >= since);
   const most = Math.max(1, ...byDay.map((d) => d.seconds));
   const first = mondayOf(byDay[0].day);
   const of = new Map(byDay.map((d) => [d.day, d]));
@@ -208,7 +211,7 @@ function YearOfDays({ byDay }: { byDay: DayOf[] }) {
                 const day = of.get(shifted(monday, d));
                 if (!day) return <i key={d} className="out" />;
                 const step = day.seconds === 0 ? NONE : STEPS[Math.min(3, Math.floor((day.seconds / most) * 4))];
-                return <i key={d} style={{ background: step }} title={`${date(day.day, true)}: ${day.seconds > 0 ? long(day.seconds) : "nothing"}`} />;
+                return <i key={d} className={day.day < from || day.day > to ? "aside" : ""} style={{ background: step }} title={`${date(day.day, true)}: ${day.seconds > 0 ? long(day.seconds) : "nothing"}`} />;
               })}
             </div>
           );
@@ -311,9 +314,9 @@ export default function Statistics({ today }: { today: string }) {
   const s = answer.statistics;
   const none = s.universe_seconds === 0;
   const spans: [Span, string][] = [
-    ["week", "This week"],
-    ["month", "This month"],
-    ["quarter", "Three months"],
+    ["month", "30 days"],
+    ["quarter", "3 months"],
+    ["half", "6 months"],
     ["all", "Everything"],
   ];
   // the first channels each have their colour, always the same; the rest are one
@@ -377,15 +380,6 @@ export default function Statistics({ today }: { today: string }) {
             <Trend byDay={s.by_day} today={answer.today} />
           </div>
 
-          {s.days >= 84 && (
-            <>
-              <h2>The days</h2>
-              <div className="panel">
-                <YearOfDays byDay={s.by_day} />
-              </div>
-            </>
-          )}
-
           <div className="pair">
             <div>
               <h2>The usual week</h2>
@@ -395,6 +389,11 @@ export default function Statistics({ today }: { today: string }) {
               </div>
             </div>
             <div>
+              <h2>The days</h2>
+              <div className="panel">
+                <YearOfDays days={answer.days} from={s.from} to={s.to} today={answer.today} />
+              </div>
+
               <h2>Kinds of day</h2>
               <div className="panel">
                 <table className="kinds">

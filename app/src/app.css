@@ -652,6 +652,9 @@ footer.status .paths {
   height: 12px;
   border-radius: 2px;
 }
+.year .col i.aside {
+  opacity: 0.3;
+}
 .year .col i.out {
   background: transparent;
 }
@@ -687,8 +690,13 @@ footer.status .paths {
 }
 .pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: minmax(340px, 500px) minmax(0, 1fr);
   gap: 0 1.2rem;
+}
+@media (max-width: 900px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 table.kinds {
   width: 100%;
