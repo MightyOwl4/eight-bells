@@ -21,6 +21,14 @@ It reads the logs the game already keeps and adds them up: how long
 you were in the 'verse, day by day and week by week, as far back as
 the logs go. No setup needed; install it and your history is there.
 
+And it reads that history as a whole: the trend of late against your
+usual, a square for every day of the year, the hours of your usual
+week, how much went to loading screens, LIVE against the PTU — by the
+month, the half-year, or the patch.
+[More on the statistics](manual/statistics.html).
+
+<a class="shot" href="{{ '/assets/screens/statistics.png' | relative_url }}"><img src="{{ '/assets/screens/statistics.png' | relative_url }}" alt="The Statistics screen: the trend, a square for every day, the usual week by the hour"></a>
+
 ## It keeps you aware
 
 With no limits set at all, it still tells you where you stand: today's

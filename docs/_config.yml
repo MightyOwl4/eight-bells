@@ -20,6 +20,7 @@ nav:
           - { title: Setting limits, url: /manual/limits.html }
           - { title: The bells, url: /manual/bells.html }
           - { title: Looking back, url: /manual/playtime.html }
+          - { title: Statistics, url: /manual/statistics.html }
           - { title: Where things are kept, url: /manual/files.html }
     - title: Concepts
       pages:
