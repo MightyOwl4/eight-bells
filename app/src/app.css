@@ -518,3 +518,201 @@ footer.status .paths {
   height: 8px;
   border-radius: 4px;
 }
+
+/* Statistics */
+.statistics .spans {
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+.statistics .spans select.on {
+  border-color: var(--gold);
+}
+.statistics .range {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+.figure {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+}
+.figure .label {
+  font-size: 0.75rem;
+  color: var(--dim);
+}
+.figure .value {
+  font-size: 1.35rem;
+  margin: 0.1rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.figure .more {
+  font-size: 0.78rem;
+  color: var(--dim);
+}
+.statistics .small {
+  font-size: 0.8rem;
+  margin: 0 0 0.5rem;
+}
+.statistics .small:not(:first-child) {
+  margin-top: 0.9rem;
+}
+.trend {
+  position: relative;
+}
+.trend svg {
+  display: block;
+}
+.trend .tick {
+  font-size: 11px;
+  fill: var(--dim);
+}
+.tip {
+  position: absolute;
+  top: 6px;
+  display: grid;
+  gap: 2px;
+  padding: 0.4rem 0.6rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tip em,
+.key em {
+  font-style: normal;
+  color: var(--text);
+  margin-left: 0.3rem;
+}
+.tip span,
+.key span {
+  color: var(--dim);
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.1rem;
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+}
+.key i,
+.tip i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 2px;
+  vertical-align: -1px;
+}
+.key i.stroke,
+.tip i.stroke {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  vertical-align: 3px;
+}
+.reading {
+  margin: 0.7rem 0 0;
+  font-size: 0.9rem;
+}
+.year {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.year .col,
+.year .weekdays {
+  display: grid;
+  grid-template-rows: 14px repeat(7, 12px);
+  gap: 2px;
+  flex: none;
+}
+.year .weekdays {
+  padding-top: 16px;
+  grid-template-rows: repeat(7, 12px);
+  margin-right: 4px;
+  font-size: 10px;
+  color: var(--dim);
+  line-height: 12px;
+  position: sticky;
+  left: 0;
+  background: var(--panel);
+}
+.year .col i {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+.year .col i.out {
+  background: transparent;
+}
+.year .month {
+  font-size: 10px;
+  color: var(--dim);
+  line-height: 14px;
+  width: 12px;
+  white-space: nowrap;
+  overflow: visible;
+}
+.usual-week {
+  display: grid;
+  grid-template-columns: 2.6rem repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  max-width: 460px;
+}
+.usual-week .head {
+  font-size: 11px;
+  color: var(--dim);
+  text-align: center;
+}
+.usual-week .hour {
+  font-size: 10px;
+  color: var(--dim);
+  line-height: 13px;
+  text-align: right;
+  padding-right: 6px;
+}
+.usual-week i {
+  height: 13px;
+  border-radius: 2px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 0 1.2rem;
+}
+table.kinds {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+table.kinds th {
+  font-weight: normal;
+  font-size: 0.75rem;
+  color: var(--dim);
+  text-align: left;
+  padding: 0 0.6rem 0.3rem 0;
+}
+table.kinds td {
+  padding: 0.25rem 0.6rem 0.25rem 0;
+  border-top: 1px solid var(--line);
+}
+.split .bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+.split .bar i {
+  min-width: 3px;
+  border-radius: 3px;
+}

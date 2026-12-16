@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import logo from "../icon.svg";
 import Setup from "./Setup";
+import Statistics from "./Statistics";
 import WeekView, { type Day, mondayOf, shifted } from "./WeekView";
 import "./app.css";
 
@@ -86,7 +87,7 @@ function Meter({ label, cap, left }: { label: string; cap: number; left: number 
 export default function App() {
   const [report, setReport] = useState<Report | null>(null);
   const [history, setHistory] = useState<History | null>(null);
-  const [tab, setTab] = useState<"playtime" | "setup">("playtime");
+  const [tab, setTab] = useState<"playtime" | "statistics" | "setup">("playtime");
   // how many four-week pages back the chart is turned
   const [back, setBack] = useState(0);
   // the Monday of the week looked into; none chosen: the last on the page
@@ -122,6 +123,9 @@ export default function App() {
       <div className="tabs">
         <button className={tab === "playtime" ? "on" : ""} onClick={() => setTab("playtime")}>
           Playtime
+        </button>
+        <button className={tab === "statistics" ? "on" : ""} onClick={() => setTab("statistics")}>
+          Statistics
         </button>
         <button className={tab === "setup" ? "on" : ""} onClick={() => setTab("setup")}>
           Setup
@@ -165,6 +169,8 @@ export default function App() {
       <main className="page">
         {tab === "setup" ? (
           <Setup files={[report.limits_file, report.settings_file, report.limits_file.replace(/limits\.json$/, "runs.json")]} />
+        ) : tab === "statistics" ? (
+          <Statistics today={today} />
         ) : (
           <>
             <div className="row" style={{ marginTop: "0.5rem" }}>

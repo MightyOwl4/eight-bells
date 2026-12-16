@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Statistics, a third screen: your playtime read as a whole, with no
+  limit in sight. How much and how often, sittings, streaks and
+  pauses; the trend as two lines, the last 7 days against your usual
+  28; a square for every day; the usual week by the hour; and the
+  game's own — menus and loading, crashes, LIVE against the PTU. Over
+  this week, this month, three months, everything, or the lifetime of
+  a patch as you played it.
+- The app reads the game's logs once more after this update, for the
+  channel and the version of each run.
+
 ## 0.2.0 — 2026-12-16
 
 A watch that keeps itself: it starts with Windows, remembers what it
