@@ -29,7 +29,11 @@
 
 ## 4. Out of the door
 
-- [ ] S13 The manual page and the home page's line about statistics,
-      with the release that carries the screen (the site is live: it
-      does not tell of what is not out). The changelog: done.
-- [ ] S14 Seen on Windows, with real logs.
+- [x] S13 The manual page and the home page's part on statistics:
+      written, and pushed with the release that carries the screen.
+      The changelog: done.
+- [x] S14 Seen on Windows, with real logs (2026-12-16; the spans and
+      the place of the days changed on what was seen).
+- [x] S15 Faults: a crash and each start in the log, a screen that
+      cannot be drawn says so, a report to copy, the folder to open,
+      an issue template.

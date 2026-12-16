@@ -105,6 +105,36 @@ fn statistics(
     Some(known.answer(from, to, chrono::Utc::now()))
 }
 
+/// What runs: the app's version and the browser the window is drawn by.
+fn made_of() -> String {
+    format!(
+        "Eight Bells {} on {}, WebView {}",
+        env!("CARGO_PKG_VERSION"),
+        std::env::consts::OS,
+        tauri::webview_version().unwrap_or_else(|_| "unknown".into())
+    )
+}
+
+/// What to send when something went wrong: what runs, and the end
+/// of the log. It goes nowhere by itself: the window copies it.
+#[tauri::command]
+fn report_of_faults() -> String {
+    format!("{}\n\n{}", made_of(), log::tail(120))
+}
+
+/// Shows the folder of the app's files.
+#[tauri::command]
+fn open_folder(app: AppHandle) {
+    let folder = data_file(&app, "");
+    #[cfg(windows)]
+    let opened = std::process::Command::new("explorer").arg(&folder).spawn();
+    #[cfg(not(windows))]
+    let opened = std::process::Command::new("xdg-open").arg(&folder).spawn();
+    if let Err(why) = opened {
+        log::fault(&format!("the folder could not be shown: {why}"));
+    }
+}
+
 /// A fault the window met, for the log.
 #[tauri::command]
 fn fault(what: String) {
@@ -242,6 +272,7 @@ fn keep_watch(app: AppHandle, board: Board) {
         .unwrap_or_else(|_| "limits.json".into());
     let settings_path = limits_file.with_file_name("settings.json");
     log::start(limits_file.with_file_name("eight-bells.log"));
+    log::note(&format!("started: {}", made_of()));
     let mut settings = SettingsFile::new(settings_path.clone());
     let mut watch = Watch::begin(limits_file.clone());
     let bellman = app.state::<Bellman>();
@@ -360,6 +391,7 @@ const HIDDEN: &str = "--hidden";
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    log::heed_panics();
     tauri::Builder::default()
         // must be the first plugin: a second start shows the first
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
@@ -393,6 +425,8 @@ pub fn run() {
             history,
             statistics,
             fault,
+            report_of_faults,
+            open_folder,
             splash,
             dismiss_splash,
             setup::limits_now,

@@ -9,6 +9,15 @@
   game's own — menus and loading, crashes, LIVE against the PTU. Over
   the last 30 days, 3 months, 6 months, everything, or the lifetime
   of a patch as you played it.
+- When something goes wrong: a crash is now written to
+  `eight-bells.log`, as is each start with the app's version; a
+  screen that cannot be drawn says so instead of staying empty. In
+  Setup, "Copy a report" puts the version and the end of the log on
+  the clipboard, and "Open the folder" shows the files. Nothing is
+  sent anywhere: a report goes only where you paste it.
+- The window opens larger, as large as shows each screen whole, or as
+  your screen allows; in a high window the week is drawn taller, with
+  a line every two hours.
 - The app reads the game's logs once more after this update, for the
   channel and the version of each run.
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { CopyReport } from "./Fault";
 import { open } from "@tauri-apps/plugin-dialog";
 
 // The limits as they are saved: every limit may be absent.
@@ -483,6 +484,15 @@ export default function Setup({ files }: { files: string[] }) {
         {files.map((file) => (
           <div key={file}>{file}</div>
         ))}
+        <div style={{ marginTop: "0.6rem" }}>
+          <button className="plain" onClick={() => invoke("open_folder")}>
+            Open the folder
+          </button>{" "}
+          <CopyReport />
+        </div>
+        <div style={{ marginTop: "0.4rem" }}>
+          When something goes wrong: the report is the app's version and the end of its log, eight-bells.log in that folder. It holds what ran and when, and the folders the game is in; read it before you paste it. Nothing is ever sent by the app.
+        </div>
       </div>
     </>
   );

@@ -29,6 +29,41 @@ pub fn start(path: PathBuf) {
     let _ = FILE.set(path);
 }
 
+/// The end of the log, for a report: the last `lines` of it.
+pub fn tail(lines: usize) -> String {
+    let Some(path) = FILE.get() else {
+        return String::new();
+    };
+    let text = std::fs::read(path).unwrap_or_default();
+    let text = String::from_utf8_lossy(&text);
+    let all: Vec<&str> = text.lines().collect();
+    all[all.len().saturating_sub(lines)..].join("\n")
+}
+
+/// A panic is written down before the app goes: the built app ends
+/// at once on one, and would leave no word of it.
+pub fn heed_panics() {
+    let before = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |panic| {
+        let what = panic
+            .payload()
+            .downcast_ref::<&str>()
+            .map(|s| s.to_string())
+            .or_else(|| panic.payload().downcast_ref::<String>().cloned())
+            .unwrap_or_else(|| "no word of why".into());
+        let place = panic
+            .location()
+            .map(|at| format!("{}:{}", at.file(), at.line()))
+            .unwrap_or_default();
+        let thread = std::thread::current();
+        fault(&format!(
+            "PANIC in {}: {what} at {place}",
+            thread.name().unwrap_or("a thread")
+        ));
+        before(panic);
+    }));
+}
+
 /// Something the watch saw change: what runs, a splash shown. It is
 /// what tells, afterwards, why a bell did or did not come.
 pub fn note(what: &str) {
