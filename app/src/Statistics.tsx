@@ -186,7 +186,10 @@ function YearOfDays({ byDay }: { byDay: DayOf[] }) {
   const weeks = Math.ceil((byDay.length + ((new Date(`${byDay[0].day}T12:00:00`).getDay() + 6) % 7)) / 7);
   const end = useRef<HTMLDivElement | null>(null);
   // the latest weeks are the ones in sight
-  useEffect(() => end.current?.scrollTo({ left: end.current.scrollWidth }), [byDay.length]);
+  // in braces: a newer browser's scrollTo gives back a promise, and what an effect gives back is called as its undoing
+  useEffect(() => {
+    end.current?.scrollTo({ left: end.current.scrollWidth });
+  }, [byDay.length]);
   return (
     <>
       <div className="year" ref={end}>
