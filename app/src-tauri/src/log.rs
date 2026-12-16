@@ -1,4 +1,5 @@
-//! What went wrong, in a file: a windowed app has no console.
+//! What went wrong, and what the watch saw change, in a file: a
+//! windowed app has no console.
 //! `eight-bells.log` in the app's data folder, started anew when it
 //! has grown large.
 
@@ -26,6 +27,12 @@ pub fn start(path: PathBuf) {
         let _ = std::fs::remove_file(&path);
     }
     let _ = FILE.set(path);
+}
+
+/// Something the watch saw change: what runs, a splash shown. It is
+/// what tells, afterwards, why a bell did or did not come.
+pub fn note(what: &str) {
+    fault(what);
 }
 
 pub fn fault(what: &str) {

@@ -201,6 +201,7 @@ fn keep_watch(app: AppHandle, board: Board) {
                     }
                     let words = words::words(bell, &look.output.left);
                     if bell.splash {
+                        log::note(&format!("splash: {}", words.title));
                         show_splash(&app, words);
                         continue;
                     }
@@ -223,6 +224,9 @@ fn keep_watch(app: AppHandle, board: Board) {
                     Running::Game { .. } if look.in_universe => "universe",
                     Running::Game { .. } => "game",
                 };
+                if judged.is_none_or(|(_, was, _, _)| was != running) {
+                    log::note(&format!("running: {running}"));
+                }
                 // the history: when something changed, and now and
                 // then while play goes on
                 let state = (watch.limits_version, running, look.today);

@@ -125,7 +125,9 @@ impl Watch {
             Running::Nothing => Presence::default(),
             Running::Launcher { since } => Presence {
                 state: PresenceState::Launcher,
-                since: Some(local(since)),
+                // seen a moment after this look began: not later than
+                // now, or what is due at its opening waits a look more
+                since: Some(local(since).min(now.fixed_offset())),
             },
             Running::Game { since } => Presence {
                 state: if in_universe {
