@@ -688,14 +688,33 @@ footer.status .paths {
   height: 13px;
   border-radius: 2px;
 }
+/* the usual week at the left, the days and the rest beside it: the right
+   is never narrower than a year of days, and where both do not fit the
+   days go on top, the week under them */
 .pair {
   display: grid;
-  grid-template-columns: minmax(340px, 500px) minmax(0, 1fr);
+  grid-template-columns: minmax(320px, 500px) minmax(830px, 1fr);
+  grid-template-areas: "week days" "week rest";
+  grid-template-rows: auto 1fr;
   gap: 0 1.2rem;
 }
-@media (max-width: 900px) {
+.pair > * {
+  min-width: 0;
+}
+.pair .of-days {
+  grid-area: days;
+}
+.pair .of-week {
+  grid-area: week;
+}
+.pair .of-rest {
+  grid-area: rest;
+}
+@media (max-width: 1250px) {
   .pair {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "days" "week" "rest";
+    grid-template-rows: auto;
   }
 }
 table.kinds {

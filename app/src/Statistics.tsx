@@ -381,19 +381,20 @@ export default function Statistics({ today }: { today: string }) {
           </div>
 
           <div className="pair">
-            <div>
+            <div className="of-days">
+              <h2>The days</h2>
+              <div className="panel">
+                <YearOfDays days={answer.days} from={s.from} to={s.to} today={answer.today} />
+              </div>
+            </div>
+            <div className="of-week">
               <h2>The usual week</h2>
               <div className="panel">
                 <p className="dim small">On how many of these days you were in the 'verse at that hour. The day begins at {s.usual_week.turn}.</p>
                 <UsualWeek week={s.usual_week} />
               </div>
             </div>
-            <div>
-              <h2>The days</h2>
-              <div className="panel">
-                <YearOfDays days={answer.days} from={s.from} to={s.to} today={answer.today} />
-              </div>
-
+            <div className="of-rest">
               <h2>Kinds of day</h2>
               <div className="panel">
                 <table className="kinds">
