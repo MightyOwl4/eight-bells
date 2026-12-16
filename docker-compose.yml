@@ -2,6 +2,10 @@ services:
     dev:
         build: docker
         working_dir: /work
+        environment:
+            # the pieces kept for rebuilding a crate in part are never cleared
+            # away and grew to 15 GB in two days; whole crates are quick enough
+            CARGO_INCREMENTAL: "0"
         volumes:
             - .:/work
             # build output and the crate cache stay off the Windows mount
