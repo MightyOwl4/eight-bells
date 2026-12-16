@@ -1,6 +1,6 @@
 [package]
 name = "eight-bells-engine"
-version = "0.1.0"
+version = "0.2.0"
 description = "Judges playtime against limits the player set: caps, commitments, bedtime."
 edition.workspace = true
 license.workspace = true

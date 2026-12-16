@@ -1,23 +1,36 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-16
+
+A watch that keeps itself: it starts with Windows, remembers what it
+has read, and takes next to nothing beside the game.
 
 - Start with Windows: a switch at the foot of Setup, off until you
-  choose it. Started so, the app keeps to the tray.
+  choose it. Started so, the app shows only its tray icon.
+- Lighter beside the game: closing the window to the tray now lets
+  the window go altogether, and with it the few hundred MB its
+  browser held. In the tray the app takes 20 to 35 MB. The window is
+  made anew when you open it.
 - Your playtime stays known when the game clears its logs away, as
   it does when reinstalled: what was read is kept in `runs.json`
   beside your limits. Starting is quicker for it, too.
-- Lighter beside the game: closing the window to the tray now lets
-  the window go altogether, and with it the few hundred MB its
-  browser held. It is made anew when you open it.
+- Setup reads more easily: a commitment is always two lines, and
+  what belongs together stays on one.
+- The line under the name: "Eight bells: you are relieved. Go below,
+  or bed-log."
+- Fixed: with the app left running, a session dropped off the chart
+  once the game was started again, until the app was restarted.
 - Fixed: with two commitments that allow no play both on, opening
   the launcher showed no splash at all. One splash now names them
   all.
+- A manual, and the ideas behind it:
+  https://mightyowl4.github.io/eight-bells/
 - For other tools: the engine as a Python wheel (Windows and Linux,
   Python 3.11 and later) and as an npm package (WebAssembly), with
   each release.
-- Fixed: with the app left running, a session dropped off the chart
-  once the game was started again, until the app was restarted.
+
+Updating: run the new installer over the old one. Your limits and
+history stay.
 
 ## 0.1.0 — 2026-12-16
 

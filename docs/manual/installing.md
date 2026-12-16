@@ -29,8 +29,12 @@ the window leaves it there, keeping watch; that is the point of it.
 
 A watch that is not kept rings no bells. At the foot of **Setup**,
 tick **Start with Windows, in the tray**: Eight Bells then starts when
-you sign in and shows nothing but its icon. (From version 0.2.0;
-before that, start it yourself before you play.)
+you sign in and shows nothing but its icon.
+
+## Updating
+
+Run the new installer over the old one. Your limits and your history
+stay.
 
 ## Removing it
 

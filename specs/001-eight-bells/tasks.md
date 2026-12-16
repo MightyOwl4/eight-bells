@@ -93,6 +93,8 @@ starts when the ones above it that it needs are done.
 - [x] T26 Release workflow on a tag: the installer (0.1.0).
 - [x] T26a The wheels (Windows, Linux) and the npm package in the
       release; first proven by the next tag.
+- [ ] T29 The licences of the libraries the installer carries, as a
+      notices file made at build time and installed with the app.
 - [x] T27 Site: home, contributing, about.
 - [x] T27a Pages switched on (main, `/docs`):
       https://mightyowl4.github.io/eight-bells/
