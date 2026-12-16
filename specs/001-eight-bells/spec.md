@@ -156,6 +156,9 @@ touches the game's files.
 - A week of the player's own: shifts, four-day weeks, a week that
   does not start on Monday. Day kinds carry most of it already.
 - Other sources of playtime.
+- Commitments that are not of every week: one for a single day (a
+  dinner, a deadline), or one that holds between two dates (an exam
+  month). A feature of its own.
 
 ## Prior art
 

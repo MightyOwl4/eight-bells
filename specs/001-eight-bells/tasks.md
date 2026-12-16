@@ -71,7 +71,9 @@ starts when the ones above it that it needs are done.
       bedtime, columns from the day's turn-over hour.
 - [x] T22a Setup: the week drawn, day kinds, caps, commitments,
       bedtime, the bells; saving appends a dated limit set.
-- [ ] T22c Setup by hand on the grid: drag a slot, pull its ends.
+- T22c Setup by hand on the grid — dropped (2026-12-16): a slot
+      moved by a slip of the hand would need a lock to guard it;
+      the fields say the same and cannot be nudged.
 - [x] T22b Info, the week view on the grid: spans at their times,
       red after `broken_at`, the cap strip.
 - [ ] T23 Manual pages of the site.
