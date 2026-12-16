@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-16
+
+The log, read as a whole: Statistics.
 
 - Statistics, a third screen: your playtime read as a whole, with no
   limit in sight. How much and how often, sittings, streaks and

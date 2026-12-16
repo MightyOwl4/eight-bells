@@ -934,7 +934,7 @@ checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 
 [[package]]
 name = "eight-bells"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "eight-bells-engine",
@@ -955,7 +955,7 @@ dependencies = [
 
 [[package]]
 name = "eight-bells-engine"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "serde",
@@ -964,7 +964,7 @@ dependencies = [
 
 [[package]]
 name = "eight-bells-python"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "eight-bells-engine",
  "pyo3",
@@ -972,7 +972,7 @@ dependencies = [
 
 [[package]]
 name = "eight-bells-sclog"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "serde",
@@ -980,7 +980,7 @@ dependencies = [
 
 [[package]]
 name = "eight-bells-wasm"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "eight-bells-engine",
  "wasm-bindgen",

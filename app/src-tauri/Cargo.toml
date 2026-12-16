@@ -1,6 +1,6 @@
 [package]
 name = "eight-bells"
-version = "0.2.0"
+version = "0.3.0"
 description = "Eight Bells: a playtime keeper for Star Citizen."
 edition = "2024"
 license.workspace = true
