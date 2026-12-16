@@ -161,9 +161,16 @@ input[type="range"] {
 
 /* the week: seven days side by side, each from its turn-over hour */
 .week {
+  --week-height: 300px;
   display: grid;
   grid-template-columns: 3rem repeat(7, 1fr);
   gap: 4px;
+}
+/* a high window: the week half as tall again (the same number is in WeekView.tsx) */
+@media (min-height: 1120px) {
+  .week {
+    --week-height: 450px;
+  }
 }
 .week .head {
   text-align: center;
@@ -171,7 +178,7 @@ input[type="range"] {
 }
 .week .day {
   position: relative;
-  height: 300px;
+  height: var(--week-height);
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -179,7 +186,7 @@ input[type="range"] {
 }
 .week .hours {
   position: relative;
-  height: 300px;
+  height: var(--week-height);
   color: var(--dim);
   font-size: 11px;
 }

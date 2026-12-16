@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 // One week as it was lived: each day from the hour it turned, the
 // commitments and bedtime as bands, play where it fell — red from the
 // moment it broke a commitment.
@@ -48,6 +49,19 @@ function amount(d: Day): string {
   return d.played_seconds > cap * 1.5 ? "far" : d.played_seconds > cap ? "past" : "";
 }
 
+/** A window this high has room for the taller week under the chart. Kept in step with the same number in app.css. */
+const TALL = "(min-height: 1120px)";
+function useTall(): boolean {
+  const [tall, setTall] = useState(() => window.matchMedia(TALL).matches);
+  useEffect(() => {
+    const media = window.matchMedia(TALL);
+    const heed = () => setTall(media.matches);
+    media.addEventListener("change", heed);
+    return () => media.removeEventListener("change", heed);
+  }, []);
+  return tall;
+}
+
 export default function WeekView({ days, monday, today }: { days: Day[]; monday: string; today: string }) {
   const week = WEEKDAYS.map((_, i) => shifted(monday, i));
   const byDay = new Map(days.map((d) => [d.day, d]));
@@ -55,7 +69,9 @@ export default function WeekView({ days, monday, today }: { days: Day[]; monday:
   const broken = days.flatMap((d) => d.commitments.filter((c) => c.broken_at).map((c) => [at(c.broken_at!), at(c.to)] as const));
   const first = week.map((d) => byDay.get(d)).find(Boolean);
   const turn = first ? new Date(first.from) : null;
-  const marks = [0, 3, 6, 9, 12, 15, 18, 21];
+  // where the window has the height for it the week is drawn half as tall again, with a line every two hours
+  const tall = useTall();
+  const marks = tall ? [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22] : [0, 3, 6, 9, 12, 15, 18, 21];
 
   return (
     <>
