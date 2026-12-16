@@ -123,6 +123,8 @@ fn show_splash(app: &AppHandle, words: words::Words) {
             .minimizable(false)
             .maximizable(false)
             .always_on_top(true)
+            // the ground colour from the first moment, not white
+            .background_color(tauri::utils::config::Color(21, 32, 43, 255))
             .skip_taskbar(true)
             .center()
             .build();
