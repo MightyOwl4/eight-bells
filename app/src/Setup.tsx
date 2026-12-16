@@ -157,6 +157,7 @@ export default function Setup({ files }: { files: string[] }) {
   const [ringing, setRinging] = useState<string | null>(null);
   // whether Windows starts the app at sign-in; null: not known yet
   const [atSignIn, setAtSignIn] = useState<boolean | null>(null);
+  const [version, setVersion] = useState("");
 
   useEffect(() => {
     invoke<Limits | null>("limits_now")
@@ -167,6 +168,7 @@ export default function Setup({ files }: { files: string[] }) {
       });
     invoke<Settings>("settings_now").then(setSettings).catch((e) => setSaid({ error: String(e) }));
     invoke<boolean>("starts_with_windows").then(setAtSignIn).catch(() => setAtSignIn(null));
+    invoke<string>("version").then(setVersion).catch(() => {});
   }, []);
 
   async function startAtSignIn(on: boolean) {
@@ -477,6 +479,15 @@ export default function Setup({ files }: { files: string[] }) {
         </label>
         <div className="dim" style={{ marginTop: "0.4rem" }}>
           A watch that is not kept rings no bells: without this, start Eight Bells yourself before you play.
+        </div>
+        <div className="row" style={{ marginTop: "0.9rem" }}>
+          <span>This is version {version || "…"}.</span>
+          <button className="plain" onClick={() => invoke("open_releases")}>
+            See the latest version
+          </button>
+        </div>
+        <div className="dim" style={{ marginTop: "0.4rem" }}>
+          It opens the releases page in your browser. The app does not look for updates itself: it makes no connection to anything.
         </div>
       </div>
       <div className="dim" style={{ marginTop: "1rem", fontSize: 12 }}>

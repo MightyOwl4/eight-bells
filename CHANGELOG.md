@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 — 2026-12-16
 
+- Setup says which version this is, and "See the latest version"
+  opens the releases page in your browser. The app still looks for
+  nothing itself: it makes no connection to anything.
 - Start with Windows outlives an update. Installing a new version
   took the switch away with the old one; the app now remembers that
   you wished for it and puts it back the first time it is started.

@@ -33,8 +33,15 @@ you sign in and shows nothing but its icon.
 
 ## Updating
 
+Eight Bells does not look for updates: it makes no connection to
+anything. In **Setup**, under **The app**, it says which version you
+have, and **See the latest version** opens the releases page in your
+browser.
+
 Run the new installer over the old one. Your limits and your history
-stay.
+stay, and so does **Start with Windows** — it is put back the first
+time the new version is started. (Updating *from* 0.3.0 or older, tick
+it once more.)
 
 ## Removing it
 

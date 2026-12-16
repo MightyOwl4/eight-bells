@@ -122,6 +122,28 @@ fn report_of_faults() -> String {
     format!("{}\n\n{}", made_of(), log::tail(120))
 }
 
+/// The version that runs.
+#[tauri::command]
+fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+
+/// Where the releases are. The app asks nothing of the network: it
+/// hands this one address to the player's browser, when asked to.
+const RELEASES: &str = "https://github.com/MightyOwl4/eight-bells/releases/latest";
+
+/// Shows the latest release in the player's browser.
+#[tauri::command]
+fn open_releases() {
+    #[cfg(windows)]
+    let opened = std::process::Command::new("explorer").arg(RELEASES).spawn();
+    #[cfg(not(windows))]
+    let opened = std::process::Command::new("xdg-open").arg(RELEASES).spawn();
+    if let Err(why) = opened {
+        log::fault(&format!("the releases could not be shown: {why}"));
+    }
+}
+
 /// Shows the folder of the app's files.
 #[tauri::command]
 fn open_folder(app: AppHandle) {
@@ -428,6 +450,8 @@ pub fn run() {
             fault,
             report_of_faults,
             open_folder,
+            version,
+            open_releases,
             splash,
             dismiss_splash,
             setup::limits_now,

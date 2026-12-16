@@ -1,6 +1,6 @@
 [package]
 name = "eight-bells-sclog"
-version = "0.3.0"
+version = "0.3.1"
 description = "Star Citizen's own log files, read for when the game ran and when the player was in the universe."
 edition.workspace = true
 license.workspace = true
