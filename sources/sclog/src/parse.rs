@@ -18,6 +18,14 @@ pub struct Run {
     pub clean: bool,
     /// The time in the universe, earliest first.
     pub stays: Vec<Stay>,
+    /// What the game ran as — `PUB`, `PTU`, … — as the head of the
+    /// log says it. Not the folder the log lies in: folders are
+    /// copied, logs and all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub channel: Option<String>,
+    /// The game's version as far as the minor: `4.10`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -30,6 +38,10 @@ pub struct Stay {
 /// `<2026-12-13T19:42:54.340Z>`: 24 characters between the brackets.
 const STAMP: usize = 24;
 const OPENING: &[u8] = b" Log started on ";
+/// `<…> [Trace] Environment:   PUB`
+const ENVIRONMENT: &[u8] = b" [Trace] Environment:";
+/// `<…> Branch: sc-alpha-4.10.0`
+const BRANCH: &[u8] = b" Branch:";
 
 /// Reads a log line by line.
 #[derive(Debug, Default)]
@@ -55,12 +67,27 @@ impl RunReader {
                 ended: None,
                 clean: false,
                 stays: Vec::new(),
+                channel: None,
+                version: None,
             });
             return;
         }
         let Some(run) = self.run.as_mut() else { return };
         if run.ended.is_some() {
             return;
+        }
+        // the head of the log says what ran; each is said once
+        if run.channel.is_none() {
+            if let Some(said) = rest.strip_prefix(ENVIRONMENT) {
+                run.channel = word(said);
+                return;
+            }
+        }
+        if run.version.is_none() {
+            if let Some(said) = rest.strip_prefix(BRANCH) {
+                run.version = version_of(said);
+                return;
+            }
         }
         let Some(what) = tag_of(rest) else { return };
         match what {
@@ -105,6 +132,26 @@ impl RunReader {
         }
         Some(run)
     }
+}
+
+/// The one word said, without the blanks around it.
+fn word(said: &[u8]) -> Option<String> {
+    let text = std::str::from_utf8(said).ok()?.trim();
+    (!text.is_empty() && !text.contains(char::is_whitespace)).then(|| text.to_string())
+}
+
+/// `sc-alpha-4.10.0` or `sc-alpha-4.8.0-hotfix`: `4.10`, `4.8` — the
+/// first two numbers with a dot between them.
+fn version_of(said: &[u8]) -> Option<String> {
+    let text = std::str::from_utf8(said).ok()?.trim();
+    let start = text.find(|c: char| c.is_ascii_digit())?;
+    let mut numbers = text[start..]
+        .split(|c: char| !c.is_ascii_digit())
+        .take_while(|n| !n.is_empty());
+    let (major, minor) = (numbers.next()?, numbers.next()?);
+    text[start + major.len()..]
+        .starts_with('.')
+        .then(|| format!("{major}.{minor}"))
 }
 
 fn close_stay(run: &mut Run, at: Option<DateTime<Utc>>) {
@@ -233,6 +280,42 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn the_head_of_the_log_says_what_ran() {
+        let run = read(&[
+            START,
+            "<2026-12-13T19:42:54.375Z> [Trace] Environment:   PUB",
+            "<2026-12-13T19:42:54.376Z>    [Cmdline* ] --envtag='PUB'",
+            "<2026-12-13T19:42:55.014Z> Branch: sc-alpha-4.10.0",
+            "<2026-12-13T19:42:55.014Z> Tag: public",
+            // said once: a later line of the like changes nothing
+            "<2026-12-13T19:42:56.000Z> Branch: sc-alpha-9.9.9",
+            JOIN,
+            QUIT,
+        ])
+        .finished()
+        .unwrap();
+        assert_eq!(run.channel.as_deref(), Some("PUB"));
+        assert_eq!(run.version.as_deref(), Some("4.10"));
+        assert_eq!(run.stays.len(), 1);
+
+        // a log that says neither is a run all the same
+        let bare = read(&[START, JOIN, QUIT]).finished().unwrap();
+        assert_eq!((bare.channel, bare.version), (None, None));
+    }
+
+    #[test]
+    fn a_version_is_its_first_two_numbers() {
+        assert_eq!(version_of(b" sc-alpha-4.10.0").as_deref(), Some("4.10"));
+        assert_eq!(
+            version_of(b" sc-alpha-4.8.0-hotfix").as_deref(),
+            Some("4.8")
+        );
+        assert_eq!(version_of(b" sc-alpha-3.24.3").as_deref(), Some("3.24"));
+        assert_eq!(version_of(b" main"), None);
+        assert_eq!(version_of(b" build-12345"), None);
     }
 
     #[test]

@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 /// Counted up when logs are read differently: every log still there
 /// is then read anew, and the runs of logs long gone are kept as they
 /// were.
-const READING: u32 = 1;
+const READING: u32 = 2;
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct File {
@@ -133,6 +133,8 @@ mod tests {
             ended: Some(started + chrono::TimeDelta::hours(hours)),
             clean: true,
             stays: Vec::new(),
+            channel: None,
+            version: None,
         }
     }
 
