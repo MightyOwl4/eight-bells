@@ -283,16 +283,20 @@ export default function Setup({ files }: { files: string[] }) {
                 {kind.bedtime && (
                   <>
                     <input type="time" value={kind.bedtime.at} onChange={(e) => e.target.value && changeKind(name, { ...kind, bedtime: { ...kind.bedtime!, at: e.target.value } })} />
-                    <span className="dim">until</span>
-                    <input type="time" value={kind.bedtime.until} onChange={(e) => e.target.value && changeKind(name, { ...kind, bedtime: { ...kind.bedtime!, until: e.target.value } })} />
                   </>
                 )}
               </div>
               {kind.bedtime && (
-                <div className="row">
+                <div className="row" style={{ gap: "0.5rem 1.5rem" }}>
+                  <span className="set">
+                    <span className="dim">until</span>
+                    <input type="time" value={kind.bedtime.until} onChange={(e) => e.target.value && changeKind(name, { ...kind, bedtime: { ...kind.bedtime!, until: e.target.value } })} />
+                  </span>
+                  <span className="set">
                   <span className="dim">told</span>
                   <input type="number" min={0} max={240} step={5} value={kind.bedtime.lead_minutes} onChange={(e) => changeKind(name, { ...kind, bedtime: { ...kind.bedtime!, lead_minutes: Math.max(0, Number(e.target.value)) } })} />
                   <span className="dim">min ahead</span>
+                  </span>
                 </div>
               )}
             </div>
@@ -371,7 +375,8 @@ export default function Setup({ files }: { files: string[] }) {
       <div className="panel">
         {limits.commitments.length === 0 && <div className="dim">None. A commitment is a slot of the week kept for something else.</div>}
         {limits.commitments.map((c) => (
-          <div className="row" key={c.id}>
+          <div className="commitment" key={c.id}>
+            <div className="row">
             <input placeholder="What it is kept for" value={c.name} onChange={(e) => changeCommitment(c.id, { name: e.target.value })} style={{ width: "13em" }} />
             <select
               value={"kind" in c.days ? c.days.kind : "chosen"}
@@ -394,20 +399,9 @@ export default function Setup({ files }: { files: string[] }) {
                   </button>
                 );
               })}
-            <input type="time" value={c.from} onChange={(e) => e.target.value && changeCommitment(c.id, { from: e.target.value })} />
-            <span className="dim">to</span>
-            <input type="time" value={c.to} onChange={(e) => e.target.value && changeCommitment(c.id, { to: e.target.value })} />
-            <span className="dim">play allowed</span>
-            <Span value={c.allowance_minutes} onChange={(m) => changeCommitment(c.id, { allowance_minutes: m })} />
-            {minutes(c.from) < minutes(turnOf(limits)) && (
-              <span className="dim" title="A day runs from the hour it turns to the next; a time before that hour is the end of the day's night.">
-                before the day turns at {turnOf(limits)}: the morning after
-              </span>
-            )}
-            <span className="dim">bell</span>
-            {soundControls(`commitment:${c.id}`, "commitment", "as every commitment")}
             <button
               className="plain"
+              style={{ marginLeft: "auto" }}
               onClick={() => {
                 change({ ...limits, commitments: limits.commitments.filter((o) => o.id !== c.id) });
                 if (sounds[`commitment:${c.id}`]) forget(`commitment:${c.id}`);
@@ -415,6 +409,28 @@ export default function Setup({ files }: { files: string[] }) {
             >
               Remove
             </button>
+            </div>
+            <div className="row">
+            <span className="set">
+            <span className="dim">from</span>
+            <input type="time" value={c.from} onChange={(e) => e.target.value && changeCommitment(c.id, { from: e.target.value })} />
+            <span className="dim">to</span>
+            <input type="time" value={c.to} onChange={(e) => e.target.value && changeCommitment(c.id, { to: e.target.value })} />
+            </span>
+            <span className="set">
+            <span className="dim">play allowed</span>
+            <Span value={c.allowance_minutes} onChange={(m) => changeCommitment(c.id, { allowance_minutes: m })} />
+            </span>
+            <span className="set">
+            <span className="dim">bell</span>
+            {soundControls(`commitment:${c.id}`, "commitment", "as every commitment")}
+            </span>
+            {minutes(c.from) < minutes(turnOf(limits)) && (
+              <span className="dim" title="A day runs from the hour it turns to the next; a time before that hour is the end of the day's night.">
+                before the day turns at {turnOf(limits)}: the morning after
+              </span>
+            )}
+            </div>
           </div>
         ))}
         <div className="row">

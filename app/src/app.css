@@ -113,6 +113,26 @@ input[type="range"] {
   flex-wrap: wrap;
   min-height: 2rem;
 }
+/* a commitment in Setup: always two lines — what and which days,
+   then when, how much play and its bell */
+.commitment {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.commitment:first-child {
+  padding-top: 0;
+}
+.commitment .row + .row {
+  margin-top: 0.35rem;
+  gap: 0.5rem 1.5rem;
+}
+/* things that belong together stay on one line */
+.set {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
 .cols {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
