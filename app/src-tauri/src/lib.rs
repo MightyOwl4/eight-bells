@@ -185,6 +185,7 @@ fn show_main(app: &AppHandle) {
                 });
             match made {
                 Ok(window) => {
+                    fit(&window);
                     let _ = window.show();
                     let _ = window.set_focus();
                 }
@@ -195,6 +196,30 @@ fn show_main(app: &AppHandle) {
     if let Err(why) = made {
         log::fault(&format!("the window could not be made: {why}"));
     }
+}
+
+/// The window is described as large as shows both screens whole. A
+/// screen smaller than that gets a window that fits it: no wider and
+/// no taller than the screen, less a margin for the taskbar.
+fn fit(window: &tauri::WebviewWindow) {
+    let (Ok(Some(screen)), Ok(size)) = (window.current_monitor(), window.outer_size()) else {
+        return;
+    };
+    let room = screen.size();
+    let most = tauri::PhysicalSize::new(
+        room.width.saturating_sub(40),
+        room.height.saturating_sub(100),
+    );
+    if size.width <= most.width && size.height <= most.height {
+        return;
+    }
+    let fitted = tauri::PhysicalSize::new(size.width.min(most.width), size.height.min(most.height));
+    let _ = window.set_size(fitted);
+    let at = screen.position();
+    let _ = window.set_position(tauri::PhysicalPosition::new(
+        at.x + (room.width.saturating_sub(fitted.width) / 2) as i32,
+        at.y + (most.height.saturating_sub(fitted.height) / 2) as i32,
+    ));
 }
 
 fn silence(app: &AppHandle, minutes: i64) {
