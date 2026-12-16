@@ -8,6 +8,16 @@ license = "MIT"
 
 # The Python extension: as the release build, but a fault in it
 # becomes an exception in the program that loaded it.
+# Tests and lint: no debugger is ever attached to them, and with full
+# debug info each build of the app weighed over a gigabyte. Every
+# change of version or of what is built leaves the old one behind, and
+# the build cache grew by gigabytes a day.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.binding]
 inherits = "release"
 panic = "unwind"
