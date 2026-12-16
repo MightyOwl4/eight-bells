@@ -4,7 +4,7 @@ title: Setting limits
 lede: The Setup screen is one page, laid out as a week. Everything on it is optional.
 ---
 
-Set your limits while calm. The app holds you to them later; that is
+Set your limits while calm. The app reminds you of them later; that is
 all it is for.
 
 <a class="shot" href="{{ '/assets/screens/setup.png' | relative_url }}"><img src="{{ '/assets/screens/setup.png' | relative_url }}" alt="The Setup screen"></a>

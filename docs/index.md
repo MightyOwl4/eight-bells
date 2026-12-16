@@ -27,7 +27,7 @@ With no limits set at all, it still tells you where you stand: today's
 hours and the week's, in the tray and on the chart, and when in the
 day you tend to play.
 
-## It holds you to limits, if you set any
+## It helps you keep to your own limits, if you set any
 
 A cap for the day or the week, hours kept for something else, a
 bedtime. You set them yourself, while calm, and it rings when one is

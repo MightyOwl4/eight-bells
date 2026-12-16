@@ -11,8 +11,8 @@ goes:
   the logs go. Install it and your history is there.
 - **It keeps you aware.** With no limits set at all, it still tells
   you where you stand, and when in the day you tend to play.
-- **It holds you to limits, if you set any.** A cap for the day or the
-  week, hours kept for something else, a bedtime. You set them
+- **It helps you keep to your own limits, if you set any.** A cap for
+  the day or the week, hours kept for something else, a bedtime. You set them
   yourself, while calm, and it rings when one is near, reached or
   broken. What you do not set is never judged and never rings.
 

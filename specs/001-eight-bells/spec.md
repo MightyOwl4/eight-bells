@@ -6,7 +6,7 @@ Status: clarified 2026-12-15, plan drafted
 
 Some of us play more than we mean to. Break reminders for typing
 (Workrave) and the self-set limits of gambling sites work on the same
-idea: you state your own limits while calm, and the tool holds you to
+idea: you state your own limits while calm, and the tool reminds you of
 them later.
 
 **Eight Bells** is that for Star Citizen: the player sets limits on
