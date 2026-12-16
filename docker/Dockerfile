@@ -1,10 +1,12 @@
 # The one place cargo and npm run: no toolchain, crate or package is
 # ever fetched on the host.
-FROM rust:1-slim-bookworm
+# The official images, taken from AWS's public mirror of them: Docker Hub
+# refuses GitHub's shared runners for hours at a time (429).
+FROM public.ecr.aws/docker/library/rust:1-slim-bookworm
 
 # Node, for the app's front
-COPY --from=node:22-bookworm-slim /usr/local/bin /usr/local/bin
-COPY --from=node:22-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --from=public.ecr.aws/docker/library/node:22-bookworm-slim /usr/local/bin /usr/local/bin
+COPY --from=public.ecr.aws/docker/library/node:22-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
 
 # What Tauri and the sound library link against on Linux, so the
 # app's Rust side is checked and tested here too. The app itself is
