@@ -192,6 +192,24 @@ impl Watch {
         })
     }
 
+    /// What statistics are summed from: every run known, and the day
+    /// as the limits now have it.
+    pub fn facts(&self, now: DateTime<Local>) -> crate::stats::Known {
+        let today = day_at(&self.limits, now.fixed_offset());
+        let mut sets: Vec<&LimitSet> = self.limits.iter().collect();
+        sets.sort_by_key(|set| set.made_on);
+        crate::stats::Known {
+            runs: self.kept.runs().iter().chain(&self.live).cloned().collect(),
+            turn: eight_bells_engine::day_turns_at(&self.limits, today),
+            kinds: sets
+                .iter()
+                .rev()
+                .find(|set| set.made_on <= today)
+                .or(sets.first())
+                .map(|set| set.week.to_vec()),
+        }
+    }
+
     /// The game's runs as the engine takes them: each stay in the
     /// universe, in local time, with the start of its run.
     fn spans(&self) -> Vec<Span> {

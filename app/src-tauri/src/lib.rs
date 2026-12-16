@@ -7,6 +7,7 @@ mod presence;
 mod settings;
 mod setup;
 mod sound;
+mod stats;
 mod watch;
 mod words;
 
@@ -44,6 +45,8 @@ struct Shared {
     report: Option<Report>,
     /// Every day there is a log for, judged.
     history: Option<Output>,
+    /// Every run known: what statistics are summed from.
+    known: Option<stats::Known>,
     silenced_until: Option<DateTime<Local>>,
     /// Asked for from the tray: ring one bell, to hear and see it.
     try_a_bell: bool,
@@ -88,6 +91,18 @@ fn report(board: State<Board>) -> Option<Report> {
 #[tauri::command]
 fn history(board: State<Board>) -> Option<Output> {
     board.open().history.clone()
+}
+
+/// The sums over a span of days, both ends counted in; an end left
+/// out is as far as there is anything.
+#[tauri::command]
+fn statistics(
+    board: State<Board>,
+    from: Option<chrono::NaiveDate>,
+    to: Option<chrono::NaiveDate>,
+) -> Option<stats::Answer> {
+    let known = board.open().known.clone()?;
+    Some(known.answer(from, to, chrono::Utc::now()))
 }
 
 /// What the splash window is to say.
@@ -277,7 +292,9 @@ fn keep_watch(app: AppHandle, board: Board) {
                     match watch.history(now) {
                         Ok(history) => {
                             let _ = app.emit("history", &history);
-                            board.open().history = Some(history);
+                            let mut shared = board.open();
+                            shared.history = Some(history);
+                            shared.known = Some(watch.facts(now));
                             judged = Some((state.0, state.1, state.2, now));
                         }
                         Err(why) => log::fault(&format!("the history could not be judged: {why}")),
@@ -343,6 +360,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             report,
             history,
+            statistics,
             splash,
             dismiss_splash,
             setup::limits_now,
