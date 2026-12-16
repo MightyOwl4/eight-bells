@@ -64,7 +64,7 @@ starts when the ones above it that it needs are done.
       The app itself holds about 30 MB and a few seconds of processor
       in a quarter of an hour; the window's WebView2 holds some
       hundreds of MB more for as long as the window exists.
-- [ ] T20f Let the window go when it is closed to the tray, and make
+- [x] T20f Let the window go when it is closed to the tray, and make
       it anew when asked for: the watch needs none of it.
 
 ## 4. Screens

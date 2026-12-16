@@ -20,7 +20,7 @@ use chrono::{DateTime, Local, TimeDelta};
 use eight_bells_engine::{BellKind, Output};
 use serde::Serialize;
 use tauri::{
-    AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent,
+    AppHandle, Emitter, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder,
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
@@ -131,11 +131,46 @@ fn show_splash(app: &AppHandle, words: words::Words) {
     }
 }
 
+/// The window is made when it is asked for and let go when it is
+/// closed: a window that merely hides keeps its whole browser in
+/// memory, beside a game that wants all there is. The watch needs
+/// no window.
 fn show_main(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
+        return;
+    }
+    // On Windows a window cannot be made from inside the handler of a
+    // click or a menu: it is made from a thread of its own.
+    let app = app.clone();
+    let made = thread::Builder::new()
+        .name("eight-bells-window".into())
+        .spawn(move || {
+            let made = app
+                .config()
+                .app
+                .windows
+                .iter()
+                .find(|window| window.label == "main")
+                .ok_or_else(|| "no main window is described".to_string())
+                .and_then(|described| {
+                    WebviewWindowBuilder::from_config(&app, described)
+                        .and_then(|builder| builder.build())
+                        .map_err(|e| e.to_string())
+                });
+            match made {
+                Ok(window) => {
+                    let _ = window.show();
+                    let _ = window.set_focus();
+                }
+                // asked for twice in a breath: the first is on its way
+                Err(why) => log::fault(&format!("the window could not be made: {why}")),
+            }
+        });
+    if let Err(why) = made {
+        log::fault(&format!("the window could not be made: {why}"));
     }
 }
 
@@ -379,15 +414,16 @@ pub fn run() {
                 .spawn(move || keep_watch(handle, board))?;
             Ok(())
         })
-        // closing the window keeps the app in the tray
-        .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { api, .. } = event
-                && window.label() == "main"
+        .build(tauri::generate_context!())
+        .expect("Eight Bells could not start")
+        // closing the last window is not quitting: the app stays in
+        // the tray, and only its menu's Quit ends it
+        .run(|_app, event| {
+            if let RunEvent::ExitRequested {
+                code: None, api, ..
+            } = event
             {
-                api.prevent_close();
-                let _ = window.hide();
+                api.prevent_exit();
             }
-        })
-        .run(tauri::generate_context!())
-        .expect("Eight Bells could not start");
+        });
 }

@@ -7,6 +7,12 @@
 - Your playtime stays known when the game clears its logs away, as
   it does when reinstalled: what was read is kept in `runs.json`
   beside your limits. Starting is quicker for it, too.
+- Lighter beside the game: closing the window to the tray now lets
+  the window go altogether, and with it the few hundred MB its
+  browser held. It is made anew when you open it.
+- Fixed: with two commitments that allow no play both on, opening
+  the launcher showed no splash at all. One splash now names them
+  all.
 - For other tools: the engine as a Python wheel (Windows and Linux,
   Python 3.11 and later) and as an npm package (WebAssembly), with
   each release.
