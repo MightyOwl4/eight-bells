@@ -10,3 +10,6 @@ dist/
 
 # the bell recordings the sounds are made from (see tools/make_bells.sh)
 tools/bell-sources/
+
+# the npm package, built by bindings/wasm/build.sh
+bindings/wasm/pkg/

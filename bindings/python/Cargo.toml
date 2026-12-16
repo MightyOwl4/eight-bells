@@ -1,0 +1,19 @@
+[package]
+name = "eight-bells-python"
+version = "0.1.0"
+description = "The Eight Bells engine as a Python extension."
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "eight_bells"
+crate-type = ["cdylib"]
+# an extension is linked against the interpreter that loads it: there
+# is nothing here for cargo to run, the vectors are run from Python
+test = false
+doctest = false
+
+[dependencies]
+eight-bells-engine = { path = "../../engine" }
+pyo3 = { version = "0.30.1", features = ["abi3-py311"] }

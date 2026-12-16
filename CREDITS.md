@@ -22,6 +22,7 @@ its licence asks for it.
 
 [Tauri](https://tauri.app), [React](https://react.dev),
 [rodio](https://github.com/RustAudio/rodio),
+[PyO3](https://pyo3.rs), [wasm-bindgen](https://github.com/wasm-bindgen/wasm-bindgen),
 [sysinfo](https://github.com/GuillaumeGomez/sysinfo),
 [chrono](https://github.com/chronotope/chrono) and
 [serde](https://serde.rs) — each under its own licence, named in its

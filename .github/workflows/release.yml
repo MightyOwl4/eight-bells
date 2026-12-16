@@ -39,11 +39,40 @@ jobs:
               working-directory: app
             - run: npm run tauri build
               working-directory: app
+            # the wheel for Windows: built, installed and run against the vectors
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: "3.12"
+            - name: The Python wheel
+              shell: bash
+              run: |
+                  pip install -q "maturin>=1.7,<2"
+                  maturin build -m bindings/python/Cargo.toml --out wheels
+                  pip install -q wheels/*.whl
+                  python bindings/python/tests/run_vectors.py
             - name: The release
               shell: bash
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
                   version="${GITHUB_REF_NAME#v}"
-                  gh release create "$GITHUB_REF_NAME" target/release/bundle/nsis/*.exe \
+                  gh release create "$GITHUB_REF_NAME" target/release/bundle/nsis/*.exe wheels/*.whl \
                       --title "Eight Bells $version" --notes-file notes.md
+
+    # The engine for other tools: the wheel for Linux and the npm
+    # package, added to the release the Windows job made.
+    bindings:
+        needs: windows
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - run: docker compose build dev
+            - run: make bindings
+            - name: Out of the image
+              run: |
+                  mkdir out
+                  docker compose run --rm dev sh -c "cp /target/wheels/*.whl out/ && cd bindings/wasm/pkg && npm pack --pack-destination ../../../out"
+            - name: Into the release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh release upload "$GITHUB_REF_NAME" out/*.whl out/*.tgz

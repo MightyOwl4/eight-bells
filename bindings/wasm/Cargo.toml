@@ -1,0 +1,17 @@
+[package]
+name = "eight-bells-wasm"
+version = "0.1.0"
+description = "The Eight Bells engine as WebAssembly."
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+test = false
+doctest = false
+
+[dependencies]
+eight-bells-engine = { path = "../../engine" }
+# the same version as the wasm-bindgen tool in docker/Dockerfile
+wasm-bindgen = "=0.2.130"

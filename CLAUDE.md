@@ -17,12 +17,15 @@ Commands, at the repo root: `make test`, `make lint`, `make fmt`
 engine answers: `docker compose run --rm -e UPDATE_VECTORS=1 dev
 cargo test`, then read the diff in `vectors/` before keeping it.
 
-Layout (`engine/`, `sources/sclog/` and `vectors/` exist; the rest is
-planned):
+Layout:
 
 - `engine/` — Rust crate: limits + play spans + now → verdicts and
-  the next bell. JSON in, JSON out. Also built as a Python extension
-  (PyO3) and as WebAssembly (npm package).
+  the next bell. JSON in, JSON out.
+- `bindings/python/`, `bindings/wasm/` — the engine as a Python
+  extension (PyO3, abi3 wheel) and as WebAssembly (npm package):
+  `judge(json) -> json` and nothing more. No rule is ever written in
+  a binding. `make bindings` builds both and runs the vectors
+  through them.
 - `app/` — the standalone app: Tauri shell, React front.
 - `specs/` — one folder per feature.
 
@@ -79,7 +82,7 @@ file on does not qualify.
 ## Releases
 
 Only when the owner asks for one. The version stands in
-`app/src-tauri/tauri.conf.json` (and the three `Cargo.toml`s and
+`app/src-tauri/tauri.conf.json` (and the five `Cargo.toml`s and
 `app/package.json` beside it); `CHANGELOG.md` gets a `## <version> —
 <date>` part written for people who use the app. Once CI is green on
 `main`, the tag `v<version>` on that commit makes the release

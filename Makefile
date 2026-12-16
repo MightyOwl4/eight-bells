@@ -11,6 +11,16 @@ fmt:
 
 .PHONY: test lint fmt
 
+# both bindings, built and run against the vectors
+bindings:
+	$(RUN) sh -c "rm -rf /target/wheels /tmp/venv \
+		&& maturin build -m bindings/python/Cargo.toml --out /target/wheels \
+		&& python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q /target/wheels/*.whl \
+		&& /tmp/venv/bin/python bindings/python/tests/run_vectors.py \
+		&& sh bindings/wasm/build.sh && node bindings/wasm/tests/vectors.mjs"
+
+.PHONY: bindings
+
 # the app's front, built once so the Rust side has it to embed
 front:
 	$(RUN) sh -c "cd app && npm ci && npm run build"

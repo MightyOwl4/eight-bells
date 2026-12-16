@@ -7,6 +7,9 @@
 - Your playtime stays known when the game clears its logs away, as
   it does when reinstalled: what was read is kept in `runs.json`
   beside your limits. Starting is quicker for it, too.
+- For other tools: the engine as a Python wheel (Windows and Linux,
+  Python 3.11 and later) and as an npm package (WebAssembly), with
+  each release.
 - Fixed: with the app left running, a session dropped off the chart
   once the game was started again, until the app was restarted.
 

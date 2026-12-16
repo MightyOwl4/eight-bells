@@ -68,11 +68,13 @@ Good to know:
 - `app/` — the standalone app (Tauri + React).
 - `specs/` — what it is to do and why, before how.
 
-[SC Bosun](https://sc-bosun.space) is to carry the same engine for its
-own users, as a Python extension and as WebAssembly; neither is built
-yet.
+- `bindings/` — the engine for other tools: a Python wheel and an
+  npm package (WebAssembly), each one function, `judge`, JSON in and
+  JSON out. [SC Bosun](https://sc-bosun.space) is to carry the engine
+  for its own users through them.
 
-Building needs only Docker: `make front`, `make lint`, `make test`.
+Building needs only Docker: `make front`, `make lint`, `make test`,
+`make bindings`.
 The Windows app itself is built by CI. See `CLAUDE.md` for the rules
 of the house.
 

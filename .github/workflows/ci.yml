@@ -18,6 +18,7 @@ jobs:
             - run: make front
             - run: make lint
             - run: make test
+            - run: make bindings
 
     # The app is a Windows app: this is the only place it is built as one.
     windows:
@@ -42,11 +43,23 @@ jobs:
               working-directory: app
             - run: npm run tauri build
               working-directory: app
+            # the wheel for Windows: built, installed and run against the vectors
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: "3.12"
+            - name: The Python wheel
+              shell: bash
+              run: |
+                  pip install -q "maturin>=1.7,<2"
+                  maturin build -m bindings/python/Cargo.toml --out wheels
+                  pip install -q wheels/*.whl
+                  python bindings/python/tests/run_vectors.py
             - uses: actions/upload-artifact@v4
               with:
                   name: eight-bells-windows
                   path: |
                       target/release/eight-bells.exe
                       target/release/bundle/nsis/*.exe
+                      wheels/*.whl
                   if-no-files-found: error
                   retention-days: 14

@@ -57,6 +57,8 @@ starts when the ones above it that it needs are done.
       so, it keeps to the tray.
 - [x] T20b The app's own icon: a crow's nest, `app/icon.svg` (a first
       drawing; `npm run tauri icon icon.svg` makes the set).
+- [ ] T20e To see on Windows: with the app left running, a session
+      stays on the chart when the game is started again.
 - [ ] T20c Run beside the game: the bells, the notifications, the
       tray, what it costs in memory.
 
@@ -76,10 +78,10 @@ starts when the ones above it that it needs are done.
 
 ## 5. Out of the door
 
-- [ ] T24 Python binding (PyO3, abi3 wheel) and its vectors run.
-- [ ] T25 WebAssembly binding (npm package) and its vectors run.
+- [x] T24 Python binding (PyO3, abi3 wheel) and its vectors run.
+- [x] T25 WebAssembly binding (npm package) and its vectors run.
 - [x] T26 Release workflow on a tag: the installer (0.1.0).
-- [ ] T26a The wheel and the npm package in the release, once T24
-      and T25 exist.
+- [x] T26a The wheels (Windows, Linux) and the npm package in the
+      release; first proven by the next tag.
 - [ ] T27 Site: home, contributing, about; Pages switched on.
 - [x] T28 The repository goes public.

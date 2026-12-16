@@ -1,10 +1,22 @@
 [workspace]
 resolver = "2"
-members = ["engine", "sources/sclog", "app/src-tauri"]
+members = ["engine", "sources/sclog", "app/src-tauri", "bindings/python", "bindings/wasm"]
 
 [workspace.package]
 edition = "2021"
 license = "MIT"
+
+# The Python extension: as the release build, but a fault in it
+# becomes an exception in the program that loaded it.
+[profile.binding]
+inherits = "release"
+panic = "unwind"
+
+# The WebAssembly package: as the release build, but what
+# wasm-bindgen reads in the module is left in it.
+[profile.wasm]
+inherits = "release"
+strip = "debuginfo"
 
 # The app's release build: small before fast.
 [profile.release]

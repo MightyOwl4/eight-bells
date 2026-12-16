@@ -1,0 +1,18 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "eight-bells"
+description = "Judges playtime against limits the player set: the Eight Bells engine."
+requires-python = ">=3.11"
+license = "MIT"
+dynamic = ["version"]
+
+[project.urls]
+Source = "https://github.com/MightyOwl4/eight-bells"
+
+[tool.maturin]
+# a fault in the engine is to be an exception, not the end of the
+# program that loaded it
+profile = "binding"

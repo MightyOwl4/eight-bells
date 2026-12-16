@@ -16,5 +16,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 RUN rustup component add clippy rustfmt
+
+# The bindings: Python and maturin for the wheel; the wasm target and
+# the wasm-bindgen tool for the npm package. The tool's version is the
+# crate's, in bindings/wasm/Cargo.toml.
+ARG WASM_BINDGEN=0.2.130
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3 python3-pip python3-venv \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip3 install --no-cache-dir --break-system-packages "maturin>=1.7,<2" \
+    && rustup target add wasm32-unknown-unknown \
+    && curl -fsSL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${WASM_BINDGEN}/wasm-bindgen-${WASM_BINDGEN}-x86_64-unknown-linux-musl.tar.gz" \
+        | tar -xz -C /usr/local/bin --strip-components=1 --wildcards "*/wasm-bindgen"
 ENV CARGO_TARGET_DIR=/target
 WORKDIR /work
